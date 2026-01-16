@@ -1,0 +1,31 @@
+.interest-icon {
+    width: 60px;
+    height: 60px;
+    background-image: url('/assets/interests_grid.png');
+    background-size: 200px 200px;
+}
+
+.interest-beach {
+    background-position: -20px -15px;
+    background-size: 250px 250px;
+}
+
+.interest-camping {
+    background-position: -125px -15px;
+    background-size: 250px 250px;
+}
+
+.interest-car {
+    background-position: -72px -72px;
+    background-size: 250px 250px;
+}
+
+.interest-guitar {
+    background-position: -20px -135px;
+    background-size: 250px 250px;
+}
+
+.interest-dating {
+    background-position: -125px -135px;
+    background-size: 250px 250px;
+}

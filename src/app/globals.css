@@ -1,0 +1,146 @@
+@import "tailwindcss";
+
+/* Bloody Crimson Theme (Default) - Deep, rich blood red aesthetic */
+:root,
+.theme-dark-red {
+  --background: #2a0000;
+  --background-secondary: #400000;
+  --background-card: #4d0a0a;
+  --background-hover: #5c1212;
+  --background-input: #5c1212;
+  --foreground: #fff5f5;
+  --foreground-muted: #ffb3b3;
+  --foreground-secondary: #e0a0a0;
+  --foreground-label: #f0c0c0;
+  --accent: #ff1744;
+  --accent-hover: #d50032;
+  --accent-muted: #990022;
+  --border: #6b1a1a;
+  --border-subtle: #551515;
+  --header-bg: #4d1010;
+  --card-gradient-from: #4d0a0a;
+  --card-gradient-to: #380505;
+}
+
+/* Light Theme */
+.theme-light {
+  --background: #ffffff;
+  --background-secondary: #f1f2f4;
+  --background-card: #ffffff;
+  --background-hover: #f8f8f8;
+  --background-input: #f8f9fb;
+  --foreground: #171717;
+  --foreground-muted: #6b7280;
+  --foreground-secondary: #4b5563;
+  --foreground-label: #6b7280;
+  --accent: #e11d48;
+  --accent-hover: #be123c;
+  --accent-muted: #fecdd3;
+  --border: #e5e7eb;
+  --border-subtle: #f3f4f6;
+  --header-bg: #ffffff;
+  --card-gradient-from: #ffffff;
+  --card-gradient-to: #f9fafb;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-background-secondary: var(--background-secondary);
+  --color-background-card: var(--background-card);
+  --color-foreground: var(--foreground);
+  --color-foreground-muted: var(--foreground-muted);
+  --color-accent: var(--accent);
+  --color-border: var(--border);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Theme utility classes */
+.bg-theme {
+  background-color: var(--background);
+}
+
+.bg-theme-secondary {
+  background-color: var(--background-secondary);
+}
+
+.bg-theme-card {
+  background-color: var(--background-card);
+}
+
+.bg-theme-header {
+  background-color: var(--header-bg);
+}
+
+.text-theme {
+  color: var(--foreground);
+}
+
+.text-theme-muted {
+  color: var(--foreground-muted);
+}
+
+.border-theme {
+  border-color: var(--border);
+}
+
+.border-theme-subtle {
+  border-color: var(--border-subtle);
+}
+
+.accent-bg {
+  background-color: var(--accent);
+}
+
+.accent-bg:hover {
+  background-color: var(--accent-hover);
+}
+
+.accent-text {
+  color: var(--accent);
+}
+
+.text-theme-label {
+  color: var(--foreground-label);
+}
+
+.text-theme-secondary {
+  color: var(--foreground-secondary);
+}
+
+.bg-theme-input {
+  background-color: var(--background-input);
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+/* Animations */
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.animate-shimmer {
+  animation: shimmer 1.5s ease-in-out infinite;
+}

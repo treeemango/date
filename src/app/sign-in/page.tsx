@@ -1,0 +1,113 @@
+"use client";
+
+import { useState } from "react";
+import { createClient } from "@/lib/supabase/client";
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import Link from "next/link";
+
+export default function SignInPage() {
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+    const router = useRouter();
+    const supabase = createClient();
+
+    const handleSignIn = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setLoading(true);
+        setError(null);
+
+        const { error } = await supabase.auth.signInWithPassword({
+            email,
+            password,
+        });
+
+        if (error) {
+            setError(error.message);
+            setLoading(false);
+            return;
+        }
+
+        router.push("/discovery");
+        router.refresh();
+    };
+
+    return (
+        <main className="min-h-screen flex items-center justify-center bg-zinc-50 p-6">
+            <div className="w-full max-w-md space-y-8">
+                <div className="text-center space-y-2">
+                    <h1 className="text-3xl font-extrabold text-zinc-900">Welcome Back</h1>
+                    <p className="text-zinc-500">Sign in to find your perfect match</p>
+                </div>
+
+                <form onSubmit={handleSignIn} className="bg-white p-8 rounded-3xl shadow-sm border border-zinc-100 space-y-6">
+                    {error && (
+                        <div className="p-3 bg-rose-50 border border-rose-200 text-rose-600 text-sm rounded-xl">
+                            {error}
+                        </div>
+                    )}
+
+                    <Input
+                        label="Email"
+                        type="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        required
+                    />
+
+                    <Input
+                        label="Password"
+                        type="password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        required
+                    />
+
+                    <Button type="submit" className="w-full" disabled={loading}>
+                        {loading ? "Signing in..." : "Sign In"}
+                    </Button>
+                </form>
+
+                <div className="relative">
+                    <div className="absolute inset-0 flex items-center">
+                        <span className="w-full border-t border-zinc-200" />
+                    </div>
+                    <div className="relative flex justify-center text-xs uppercase">
+                        <span className="bg-zinc-50 px-2 text-zinc-500">Or continue with</span>
+                    </div>
+                </div>
+
+                <Button
+                    variant="outline"
+                    className="w-full flex items-center justify-center gap-2"
+                    onClick={async () => {
+                        await supabase.auth.signInWithOAuth({
+                            provider: 'google',
+                            options: {
+                                redirectTo: `${window.location.origin}/auth/callback`,
+                            },
+                        });
+                    }}
+                >
+                    <svg className="h-5 w-5" aria-hidden="true" viewBox="0 0 24 24">
+                        <path
+                            d="M12.0003 20.45c4.656 0 8.544-3.168 9.984-7.44h-9.984v-4.08h14.784c.144.72.24 1.44.24 2.16 0 8.016-5.376 13.92-14.784 13.92-8.208 0-14.928-6.72-14.928-15.024S4.032 0 12.0003 0c4.08 0 7.776 1.488 10.656 4.176l-3.072 3.072c-1.968-1.872-4.512-2.928-7.584-2.928-6.144 0-11.232 4.416-12.864 10.128l-.048.336-3.84-2.976-.384-.048c1.824-5.616 7.104-9.6 13.296-9.6"
+                            fill="currentColor"
+                        />
+                    </svg>
+                    Continue with Google
+                </Button>
+
+                <p className="text-center text-sm text-zinc-500">
+                    Don't have an account?{" "}
+                    <Link href="/sign-up" className="text-rose-500 font-semibold hover:underline">
+                        Sign Up
+                    </Link>
+                </p>
+            </div>
+        </main>
+    );
+}

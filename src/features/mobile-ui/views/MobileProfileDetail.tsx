@@ -2,10 +2,17 @@
 
 import { Profile } from "@/features/profile/types";
 import Link from "next/link";
-import { useState } from "react";
-import { GiftPicker } from "@/features/monetization/components/GiftPicker";
-import { GiftCelebration } from "@/features/monetization/components/GiftCelebration";
+import { useRouter } from "next/navigation";
+import { useState, useEffect } from "react";
+import dynamic from "next/dynamic";
 import "@/features/monetization/components/GiftIcons.css";
+import { formatLocationDisplay } from "@/lib/locationUtils";
+import { getAvatarUrl } from "@/lib/utils";
+import { profileService } from "@/features/profile/service";
+
+// Dynamic imports for heavy gift components
+const GiftPicker = dynamic(() => import("@/features/monetization/components/GiftPicker").then(m => ({ default: m.GiftPicker })));
+const GiftCelebration = dynamic(() => import("@/features/monetization/components/GiftCelebration").then(m => ({ default: m.GiftCelebration })));
 
 interface MobileProfileDetailProps {
     profile: Profile | null;
@@ -23,7 +30,11 @@ const calculateAge = (birthDate: string) => {
 };
 
 export function MobileProfileDetail({ profile }: MobileProfileDetailProps) {
+    const router = useRouter();
     const [showAllPhotos, setShowAllPhotos] = useState(false);
+    const [showGifts, setShowGifts] = useState(false);
+    const [sentGift, setSentGift] = useState<{ name: string; image: string } | null>(null);
+    const [suggestions, setSuggestions] = useState<Profile[]>([]);
 
     // Handle null profile
     if (!profile) {
@@ -34,6 +45,19 @@ export function MobileProfileDetail({ profile }: MobileProfileDetailProps) {
         );
     }
 
+    // Load suggestions
+    useEffect(() => {
+        const loadSuggestions = async () => {
+            try {
+                const data = await profileService.getDiscoveryProfiles(4);
+                setSuggestions(data.filter(p => p.user_id !== profile.user_id));
+            } catch (error) {
+                console.error("Error loading suggestions:", error);
+            }
+        };
+        loadSuggestions();
+    }, [profile.user_id]);
+
     // Modern interests with individual images
     const interests = [
         { id: 1, image: "/assets/interests/beach.png", label: "Beach" },
@@ -43,18 +67,16 @@ export function MobileProfileDetail({ profile }: MobileProfileDetailProps) {
         { id: 5, icon: "📍", label: "Dating", color: "bg-blue-600" },
     ];
 
-    const [showGifts, setShowGifts] = useState(false);
-    const [sentGift, setSentGift] = useState<{ name: string; image: string } | null>(null);
-
-    const photos = profile.photos?.length ? profile.photos : ["/assets/default_avatar.png"];
     const name = profile.first_name || "User";
+    const fallbackAvatar = getAvatarUrl(name);
+    const photos = profile.photos?.length ? profile.photos : [fallbackAvatar];
     const age = profile.birth_date ? calculateAge(profile.birth_date) : 25;
-    const mainImage = profile.photos?.[0] || "/assets/default_avatar.png";
+    const mainImage = profile.photos?.[0] || fallbackAvatar;
 
     return (
         <div className="min-h-screen bg-theme flex flex-col">
             {/* Hero Section */}
-            <div className="relative h-[350px]">
+            <div className="relative h-87.5">
                 <img
                     src={mainImage}
                     alt={name}
@@ -62,7 +84,7 @@ export function MobileProfileDetail({ profile }: MobileProfileDetailProps) {
                 />
 
                 {/* Gradient Overlay */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-transparent" />
 
                 {/* Header Actions */}
                 <div className="absolute top-4 inset-x-4 flex justify-between items-start z-10">
@@ -85,8 +107,8 @@ export function MobileProfileDetail({ profile }: MobileProfileDetailProps) {
                 <div className="absolute bottom-0 inset-x-0 p-4">
                     <div className="flex items-end gap-4">
                         {/* Avatar */}
-                        <div className="relative flex-shrink-0">
-                            <div className="w-20 h-20 rounded-2xl overflow-hidden border-2 border-white shadow-xl">
+                        <div className="relative shrink-0">
+                            <div className="w-20 h-20 rounded-2xl overflow-hidden border-2 border-theme shadow-xl">
                                 <img src={mainImage} alt={name} className="w-full h-full object-cover" />
                             </div>
                             <div className="absolute -top-1 -right-1 bg-orange-500 text-white p-1 rounded-lg">
@@ -135,13 +157,13 @@ export function MobileProfileDetail({ profile }: MobileProfileDetailProps) {
                             {photos.slice(0, 5).map((photo: string, i: number) => (
                                 <div
                                     key={i}
-                                    className="flex-shrink-0 w-20 h-20 rounded-xl overflow-hidden border border-theme-subtle"
+                                    className="shrink-0 w-20 h-20 rounded-xl overflow-hidden border border-theme-subtle"
                                 >
                                     <img src={photo} alt={`Photo ${i + 1}`} className="w-full h-full object-cover" />
                                 </div>
                             ))}
                             {photos.length > 5 && (
-                                <button className="flex-shrink-0 w-20 h-20 rounded-xl bg-theme-secondary border border-theme flex items-center justify-center">
+                                <button className="shrink-0 w-20 h-20 rounded-xl bg-theme-secondary border border-theme flex items-center justify-center">
                                     <span className="text-theme-muted text-xs font-bold">+{photos.length - 5}</span>
                                 </button>
                             )}
@@ -151,7 +173,7 @@ export function MobileProfileDetail({ profile }: MobileProfileDetailProps) {
                     {/* Action Buttons */}
                     <div className="flex gap-3">
                         <Link
-                            href={`/profile/${profile.user_id}`}
+                            href={`/profile/chat?id=${profile.user_id}&view=chat`}
                             className="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3.5 rounded-xl flex items-center justify-center gap-2 transition-colors uppercase text-sm tracking-wider shadow-lg shadow-emerald-500/30"
                         >
                             <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
@@ -207,7 +229,7 @@ export function MobileProfileDetail({ profile }: MobileProfileDetailProps) {
                                 </div>
                                 <div className="flex justify-between">
                                     <span className="text-theme-label">Lives in:</span>
-                                    <span className="text-theme font-medium">Barcelona</span>
+                                    <span className="text-theme font-medium">{formatLocationDisplay(profile.location)}</span>
                                 </div>
                             </div>
                         </div>
@@ -217,6 +239,73 @@ export function MobileProfileDetail({ profile }: MobileProfileDetailProps) {
                             <p className="text-[10px] text-theme-muted mt-1">Ask about ideal partner</p>
                         </div>
                     </div>
+
+                    {/* See More People Like Section */}
+                    {suggestions.length > 0 && (
+                        <div className="pt-4">
+                            <h3 className="text-sm font-bold text-theme uppercase tracking-tight mb-4">See more people like {name}</h3>
+                            <div className="grid grid-cols-2 gap-3 pb-6">
+                                {suggestions.map((p) => (
+                                    <div
+                                        key={p.user_id}
+                                        className="bg-theme-secondary rounded-2xl overflow-hidden border border-theme group cursor-pointer transition-transform active:scale-95 hover:shadow-lg relative"
+                                    >
+                                        <div
+                                            className="relative aspect-4/5"
+                                            onClick={() => router.push(`/profile/chat?id=${p.user_id}`)}
+                                        >
+                                            <img
+                                                src={p.photos?.[0] || getAvatarUrl(p.first_name)}
+                                                alt={p.first_name}
+                                                className="w-full h-full object-cover"
+                                            />
+                                            <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+
+                                            {/* Online Status Badge */}
+                                            <div className="absolute top-2 left-2 flex items-center gap-1 bg-black/40 backdrop-blur-sm px-2 py-1 rounded-full">
+                                                <div className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse" />
+                                                <span className="text-[9px] text-white font-medium">Online</span>
+                                            </div>
+
+                                            {/* Quick Action CTAs */}
+                                            <div className="absolute bottom-9 left-2 flex gap-1.5 opacity-0 group-hover:opacity-100 transition-all duration-200 translate-y-1 group-hover:translate-y-0">
+                                                <button
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        router.push(`/profile/chat?id=${p.user_id}&view=chat`);
+                                                    }}
+                                                    className="bg-emerald-500/90 backdrop-blur-sm p-2 rounded-full shadow-lg hover:bg-emerald-500 transition-colors active:scale-90"
+                                                    title="Chat Now"
+                                                >
+                                                    <svg className="w-3.5 h-3.5 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                                        <path d="M2 5a2 2 0 012-2h7a2 2 0 012 2v4a2 2 0 01-2 2H9l-3 3v-3H4a2 2 0 01-2-2V5z" />
+                                                    </svg>
+                                                </button>
+                                                <button
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        router.push(`/profile/chat?id=${p.user_id}&view=video`);
+                                                    }}
+                                                    className="bg-sky-500/90 backdrop-blur-sm p-2 rounded-full shadow-lg hover:bg-sky-500 transition-colors active:scale-90"
+                                                    title="Video Call"
+                                                >
+                                                    <svg className="w-3.5 h-3.5 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                                        <path d="M2 6a2 2 0 012-2h6a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V6zM14.553 7.106A1 1 0 0014 8v4a1 1 0 00.553.894l2 1A1 1 0 0018 13V7a1 1 0 00-1.447-.894l-2 1z" />
+                                                    </svg>
+                                                </button>
+                                            </div>
+
+                                            <div className="absolute bottom-2 left-2 text-white">
+                                                <p className="font-bold uppercase text-[10px]">
+                                                    {p.first_name}, {p.birth_date ? calculateAge(p.birth_date) : 25}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
                 </div>
             </div>
             {/* Gift Picker Modal */}

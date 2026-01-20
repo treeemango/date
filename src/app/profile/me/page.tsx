@@ -11,7 +11,8 @@ import {
     AboutMeEditModal,
     LookingForEditModal,
     WishlistEditModal,
-    BioEditModal
+    BioEditModal,
+    PhotoEditModal
 } from "@/features/profile/components/ProfileEditModals";
 
 import { Skeleton, ImageSkeleton } from "@/components/ui/Skeleton";
@@ -19,6 +20,8 @@ import { Spinner } from "@/components/ui/Spinner";
 import { profileService } from "@/features/profile/service";
 import { Profile, ProfileUpdate } from "@/features/profile/types";
 import { createClient } from "@/lib/supabase/client";
+import { getZodiacSign, getInterestDisplay } from "@/lib/zodiacUtils";
+import { formatLocationDisplay } from "@/lib/locationUtils";
 
 export default function MyProfilePage() {
     const [isLoading, setIsLoading] = useState(true);
@@ -56,12 +59,12 @@ export default function MyProfilePage() {
         }
     };
 
-    // Edit modal states
     const [isBioModalOpen, setIsBioModalOpen] = useState(false);
     const [isInterestsModalOpen, setIsInterestsModalOpen] = useState(false);
     const [isAboutMeModalOpen, setIsAboutMeModalOpen] = useState(false);
     const [isLookingForModalOpen, setIsLookingForModalOpen] = useState(false);
     const [isWishlistModalOpen, setIsWishlistModalOpen] = useState(false);
+    const [isPhotoModalOpen, setIsPhotoModalOpen] = useState(false);
 
     // Derived data from profile
     const name = profile?.first_name || "User";
@@ -70,10 +73,12 @@ export default function MyProfilePage() {
     const bio = profile?.bio || "";
     const selectedInterests = profile?.interests || [];
     const wishlistItems = profile?.wishlist || [];
-    const displayId = profile?.user_id?.split("-")[0] || "112739949531";
+    const displayId = profile?.user_id?.split("-")[0] || "N/A";
+    const zodiac = getZodiacSign(profile?.birth_date);
+    const bannerImage = profile?.photos?.[1] || profile?.photos?.[0] || null;
 
     const aboutMeData = {
-        location: profile?.location || "Nairobi, Kenya",
+        location: profile?.location ? formatLocationDisplay(profile.location) : "Not set",
         occupation: (profile as any)?.occupation || "",
         education: (profile as any)?.education || "No answer",
         languages: (profile as any)?.languages || "No answer",
@@ -112,14 +117,36 @@ export default function MyProfilePage() {
                                         <div className="h-64 relative bg-theme-secondary/50">
                                             {isLoading ? (
                                                 <Skeleton className="w-full h-full" />
-                                            ) : (
+                                            ) : bannerImage ? (
                                                 <>
-                                                    <img src="https://images.unsplash.com/photo-1543332164-6e82f355bab1" alt="Profile Banner" className="w-full h-full object-cover opacity-60" />
-                                                    <button className="absolute top-4 left-4 bg-black/40 hover:bg-black/60 text-white text-[10px] font-black px-4 py-2 rounded-lg uppercase backdrop-blur-md shadow-lg border border-white/10 active:scale-95 transition-all">
+                                                    <img src={bannerImage} alt="Profile Banner" className="w-full h-full object-cover opacity-60" />
+                                                    <button
+                                                        onClick={() => window.history.back()}
+                                                        className="absolute top-4 left-4 bg-black/40 hover:bg-black/60 text-white text-[10px] font-black px-4 py-2 rounded-lg uppercase backdrop-blur-md shadow-lg border border-white/10 active:scale-95 transition-all"
+                                                    >
                                                         Back
                                                     </button>
-                                                    <button className="absolute top-4 right-4 bg-black/40 hover:bg-black/60 text-white text-[10px] font-black px-4 py-2 rounded-lg uppercase backdrop-blur-md shadow-lg border border-white/10 active:scale-95 transition-all">
+                                                    <button
+                                                        onClick={() => setIsPhotoModalOpen(true)}
+                                                        className="absolute top-4 right-4 bg-black/40 hover:bg-black/60 text-white text-[10px] font-black px-4 py-2 rounded-lg uppercase backdrop-blur-md shadow-lg border border-white/10 active:scale-95 transition-all"
+                                                    >
                                                         Update Cover
+                                                    </button>
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <div className="w-full h-full bg-gradient-to-br from-rose-500 via-purple-600 to-indigo-700" />
+                                                    <button
+                                                        onClick={() => window.history.back()}
+                                                        className="absolute top-4 left-4 bg-black/40 hover:bg-black/60 text-white text-[10px] font-black px-4 py-2 rounded-lg uppercase backdrop-blur-md shadow-lg border border-white/10 active:scale-95 transition-all"
+                                                    >
+                                                        Back
+                                                    </button>
+                                                    <button
+                                                        onClick={() => setIsPhotoModalOpen(true)}
+                                                        className="absolute top-4 right-4 bg-black/40 hover:bg-black/60 text-white text-[10px] font-black px-4 py-2 rounded-lg uppercase backdrop-blur-md shadow-lg border border-white/10 active:scale-95 transition-all"
+                                                    >
+                                                        Upload Cover
                                                     </button>
                                                 </>
                                             )}
@@ -134,8 +161,14 @@ export default function MyProfilePage() {
                                                     ) : (
                                                         <>
                                                             <img src={avatarImage} alt={name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
-                                                            <div className="absolute inset-x-0 bottom-0 bg-black/60 backdrop-blur-sm py-2 text-center translate-y-full group-hover:translate-y-0 transition-transform cursor-pointer">
-                                                                <span className="text-[10px] font-black text-white uppercase tracking-widest">Upload Photo</span>
+                                                            <div
+                                                                onClick={() => setIsPhotoModalOpen(true)}
+                                                                className="absolute inset-x-0 bottom-0 bg-black/80 backdrop-blur-md py-2 text-center translate-y-full group-hover:translate-y-0 transition-all duration-300 cursor-pointer hover:bg-rose-600/90 z-10"
+                                                            >
+                                                                <span className="text-[10px] font-black text-white uppercase tracking-[0.2em] drop-shadow-md">Change Photo</span>
+                                                            </div>
+                                                            <div className="absolute top-2 right-2 bg-rose-500 text-white rounded-full p-1 shadow-lg opacity-0 group-hover:opacity-100 transition-opacity">
+                                                                <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
                                                             </div>
                                                         </>
                                                     )}
@@ -203,6 +236,31 @@ export default function MyProfilePage() {
                                         </div>
                                     </div>
 
+                                    {/* Bio Section (Moved and Styled) */}
+                                    <div className="bg-theme-card rounded-3xl p-8 shadow-xl border border-theme-subtle">
+                                        <div className="flex items-center justify-between mb-6">
+                                            <h3 className="text-sm font-black text-theme uppercase tracking-widest">A few words about myself</h3>
+                                            <button
+                                                onClick={() => setIsBioModalOpen(true)}
+                                                className="p-1.5 text-theme-muted hover:text-theme bg-theme-secondary/50 rounded-lg border border-theme-subtle transition-all active:scale-90"
+                                            >
+                                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                                                </svg>
+                                            </button>
+                                        </div>
+                                        <div className="relative group">
+                                            <div className="absolute -left-4 top-0 bottom-0 w-1 bg-gradient-to-b from-rose-500 to-purple-600 rounded-full opacity-50 group-hover:opacity-100 transition-opacity" />
+                                            <div className="bg-theme-secondary/30 rounded-2xl p-6 border border-theme-subtle/50 group-hover:bg-theme-secondary/50 transition-all">
+                                                <p className="text-theme-muted text-sm leading-relaxed font-medium italic">
+                                                    {isLoading ? (
+                                                        <Skeleton className="h-20 w-full" />
+                                                    ) : bio || "No bio added yet. Share something about yourself!"}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+
                                     {/* Wishlist Section */}
                                     <div className="bg-theme-card rounded-3xl p-8 shadow-xl border border-theme-subtle">
                                         <h3 className="text-sm font-black text-theme uppercase tracking-widest mb-8">Your Wishlist</h3>
@@ -233,7 +291,10 @@ export default function MyProfilePage() {
                                     {/* Photos Section */}
                                     <div className="bg-theme-card rounded-3xl p-8 shadow-xl border border-theme-subtle">
                                         <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-8">
-                                            <div className="flex flex-col items-center justify-center gap-4 bg-theme-secondary rounded-2xl border-2 border-dashed border-theme-subtle hover:border-theme transition-all cursor-pointer group p-4 aspect-square">
+                                            <div
+                                                onClick={() => setIsPhotoModalOpen(true)}
+                                                className="flex flex-col items-center justify-center gap-4 bg-theme-secondary rounded-2xl border-2 border-dashed border-theme-subtle hover:border-theme transition-all cursor-pointer group p-4 aspect-square"
+                                            >
                                                 <div className="w-10 h-10 rounded-full bg-theme-card flex items-center justify-center text-theme group-hover:scale-110 transition-transform">
                                                     <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" /></svg>
                                                 </div>
@@ -244,10 +305,19 @@ export default function MyProfilePage() {
                                                     <ImageSkeleton key={i} className="rounded-2xl" aspectRatio="1/1" />
                                                 ))
                                             ) : (
-                                                <div className="aspect-square rounded-2xl overflow-hidden bg-theme-secondary border border-theme-subtle group relative shadow-lg hover:ring-2 hover:ring-[#ff1744] transition-all">
-                                                    <img src={avatarImage} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
-                                                    <div className="absolute top-2 left-2 bg-[#00b59b] text-white text-[8px] font-black px-2 py-1 rounded-md shadow-md uppercase">Public</div>
-                                                </div>
+                                                profile?.photos?.map((photo, idx) => (
+                                                    <div
+                                                        key={idx}
+                                                        onClick={() => setIsPhotoModalOpen(true)}
+                                                        className="aspect-square rounded-2xl overflow-hidden bg-theme-secondary border border-theme-subtle group relative shadow-lg hover:ring-2 hover:ring-rose-500 transition-all cursor-pointer"
+                                                    >
+                                                        <img src={photo} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                                                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                                            <span className="text-[9px] font-black text-white uppercase tracking-widest border border-white/40 px-2 py-1 rounded backdrop-blur-md">Manage</span>
+                                                        </div>
+                                                        {idx === 0 && <div className="absolute top-2 left-2 bg-emerald-500 text-white text-[8px] font-black px-2 py-1 rounded-md shadow-md uppercase">Public</div>}
+                                                    </div>
+                                                ))
                                             )}
                                         </div>
                                     </div>
@@ -275,15 +345,28 @@ export default function MyProfilePage() {
                                                             <Skeleton className="h-2 w-12" />
                                                         </div>
                                                     ))
-                                                ) : (
-                                                    selectedInterests.map((interest, idx) => (
-                                                        <div key={idx} className="flex flex-col items-center gap-3 group">
-                                                            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#ff1744] to-[#990022] flex items-center justify-center text-white text-2xl shadow-lg border border-white/10 group-hover:scale-110 transition-transform cursor-pointer">
-                                                                {interest === "Cars" ? "🚗" : interest === "Dancing" ? "💃" : "⭐"}
+                                                ) : selectedInterests.length > 0 ? (
+                                                    selectedInterests.map((interest, idx) => {
+                                                        const display = getInterestDisplay(interest);
+                                                        return (
+                                                            <div key={idx} className="flex flex-col items-center gap-3 group">
+                                                                <div className={`w-14 h-14 rounded-2xl ${display.color} flex items-center justify-center text-white text-2xl shadow-lg border border-white/10 group-hover:scale-110 transition-transform cursor-pointer`}>
+                                                                    {display.icon}
+                                                                </div>
+                                                                <span className="text-[10px] font-black text-theme-muted uppercase tracking-tighter group-hover:text-theme transition-colors">{interest}</span>
                                                             </div>
-                                                            <span className="text-[10px] font-black text-theme-muted uppercase tracking-tighter group-hover:text-theme transition-colors">{interest}</span>
-                                                        </div>
-                                                    ))
+                                                        );
+                                                    })
+                                                ) : (
+                                                    <div className="col-span-3 text-center py-4">
+                                                        <p className="text-sm text-theme-muted mb-3">No interests added yet</p>
+                                                        <button
+                                                            onClick={() => setIsInterestsModalOpen(true)}
+                                                            className="bg-gradient-to-r from-rose-500 to-purple-600 text-white px-5 py-2 rounded-full text-xs font-bold hover:opacity-90 transition-opacity"
+                                                        >
+                                                            Add Interests
+                                                        </button>
+                                                    </div>
                                                 )}
                                             </div>
                                         </div>
@@ -314,7 +397,7 @@ export default function MyProfilePage() {
                                                 <div className="space-y-4 text-[11px] font-medium">
                                                     <div className="flex justify-between group cursor-help">
                                                         <span className="text-theme-muted group-hover:text-theme transition-colors">Zodiac sign:</span>
-                                                        <span className="font-bold text-theme">♑ Capricorn</span>
+                                                        <span className="font-bold text-rose-500">{zodiac ? `${zodiac.symbol} ${zodiac.name}` : "Not set"}</span>
                                                     </div>
                                                     {[
                                                         { label: "Live In", value: aboutMeData.location },
@@ -401,9 +484,9 @@ export default function MyProfilePage() {
                         <div className="lg:hidden">
                             <BottomNav />
                         </div>
-                    </div>
+                    </div >
                 }
-                mobile={<MobileProfile profile={profile as any} />}
+                mobile={< MobileProfile profile={profile as any} />}
             />
 
             {/* Bio Edit Modal */}
@@ -451,6 +534,14 @@ export default function MyProfilePage() {
                 onClose={() => setIsWishlistModalOpen(false)}
                 selectedItems={wishlistItems}
                 onSave={(newItems) => handleSaveProfile({ wishlist: newItems })}
+            />
+
+            {/* Photo Edit Modal */}
+            <PhotoEditModal
+                isOpen={isPhotoModalOpen}
+                onClose={() => setIsPhotoModalOpen(false)}
+                photos={profile?.photos || []}
+                onSave={(newPhotos) => handleSaveProfile({ photos: newPhotos })}
             />
         </>
     );

@@ -1,6 +1,8 @@
-import { supabase } from "@/lib/supabase";
+import { createClient } from "@/lib/supabase/client";
 import { DiscoveryFilters, Match, Swipe } from "./types";
 import { Profile } from "../profile/types";
+
+const getSupabase = () => createClient();
 
 export const matchingService = {
     /**
@@ -12,6 +14,7 @@ export const matchingService = {
         lng: number,
         filters: DiscoveryFilters
     ): Promise<Profile[]> {
+        const supabase = getSupabase();
         // 1. Check subscription status
         const { data: subscription } = await supabase
             .from('subscriptions')
@@ -40,6 +43,7 @@ export const matchingService = {
      * Records a swipe and checks for a mutual match
      */
     async recordSwipe(fromId: string, toId: string, isLike: boolean): Promise<{ match: Match | null }> {
+        const supabase = getSupabase();
         // 1. Check subscription status
         const { data: subscription } = await supabase
             .from('subscriptions')

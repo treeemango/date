@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { profileService } from "@/features/profile/service";
 import { Profile } from "@/features/profile/types";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { getAvatarUrl } from "@/lib/utils";
 
 export function DatingGrid({ isLoading: initialLoading }: { isLoading?: boolean }) {
     const [profiles, setProfiles] = useState<Profile[]>([]);
@@ -46,6 +47,7 @@ export function DatingGrid({ isLoading: initialLoading }: { isLoading?: boolean 
                 <Link
                     href={`/profile/chat?id=${profile.user_id}`}
                     key={profile.user_id}
+                    prefetch={true}
                 >
                     <DatingCard profile={profile} />
                 </Link>
@@ -65,7 +67,7 @@ const MOOD_CONFIG: Record<string, { icon: string; color: string; bg: string }> =
 function DatingCard({ profile }: { profile: Profile }) {
     const name = profile.first_name || "User";
     const age = profile.birth_date ? profileService.calculateAge(profile.birth_date) : 25;
-    const image = profile.photos?.[0] || "/assets/default_avatar.png";
+    const image = profile.photos?.[0] || getAvatarUrl(name);
     const bioSnippet = profile.bio || "";
     const photoCount = profile.photos?.length || 0;
     const mood = profile.mood;
@@ -81,13 +83,10 @@ function DatingCard({ profile }: { profile: Profile }) {
                     className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                 />
 
-                {/* Badges (Top left) */}
-                <div className="absolute top-2 left-2 flex gap-1">
-                    <div className="bg-sky-500 p-1 rounded-full shadow-sm text-white">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-3 h-3">
-                            <path fillRule="evenodd" d="M19.916 4.626a.75.75 0 01.208 1.04l-9 13.5a.75.75 0 01-1.154.114l-6-6a.75.75 0 011.06-1.06l5.353 5.353 8.493-12.739a.75.75 0 011.04-.208z" clipRule="evenodd" />
-                        </svg>
-                    </div>
+                {/* Online Status Badge (Top left) */}
+                <div className="absolute top-2 left-2 flex items-center gap-1.5 bg-black/40 backdrop-blur-sm px-2 py-1 rounded-full border border-white/10">
+                    <div className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse" />
+                    <span className="text-[10px] text-white font-medium">Online</span>
                 </div>
 
                 {/* Mood Badge (Top right) */}
@@ -99,6 +98,30 @@ function DatingCard({ profile }: { profile: Profile }) {
                         </span>
                     </div>
                 )}
+
+                {/* Chat & Video CTAs - appear on hover */}
+                <div className="absolute bottom-12 right-2 flex gap-1.5 opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-200">
+                    <Link
+                        href={`/profile/chat?id=${profile.user_id}&view=chat`}
+                        onClick={(e) => e.stopPropagation()}
+                        className="bg-emerald-500/90 backdrop-blur-sm p-2 rounded-full flex items-center justify-center border border-emerald-400/30 hover:bg-emerald-500 transition-colors shadow-lg active:scale-90"
+                        title="Chat Now"
+                    >
+                        <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M2 5a2 2 0 012-2h7a2 2 0 012 2v4a2 2 0 01-2 2H9l-3 3v-3H4a2 2 0 01-2-2V5z" />
+                        </svg>
+                    </Link>
+                    <Link
+                        href={`/profile/chat?id=${profile.user_id}&view=video`}
+                        onClick={(e) => e.stopPropagation()}
+                        className="bg-sky-500/90 backdrop-blur-sm p-2 rounded-full flex items-center justify-center border border-sky-400/30 hover:bg-sky-500 transition-colors shadow-lg active:scale-90"
+                        title="Video Call"
+                    >
+                        <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M2 6a2 2 0 012-2h6a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V6zM14.553 7.106A1 1 0 0014 8v4a1 1 0 00.553.894l2 1A1 1 0 0018 13V7a1 1 0 00-1.447-.894l-2 1z" />
+                        </svg>
+                    </Link>
+                </div>
 
                 {/* Photo count (Bottom left) */}
                 {photoCount > 0 && (

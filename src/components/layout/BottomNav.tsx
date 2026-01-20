@@ -47,7 +47,7 @@ export function BottomNav() {
     const pathname = usePathname();
 
     return (
-        <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-zinc-200 z-50">
+        <nav className="fixed bottom-0 left-0 right-0 bg-theme-card border-t border-theme z-50 md:hidden shadow-[0_-8px_30px_rgb(0,0,0,0.12)]">
             <div className="flex justify-around items-center h-16 max-w-lg mx-auto">
                 {navItems.map((item) => {
                     const isActive = pathname === item.href || pathname.startsWith(item.href + "/");
@@ -55,19 +55,19 @@ export function BottomNav() {
                         <Link
                             key={item.href}
                             href={item.href}
-                            className={`flex flex-col items-center justify-center gap-1 px-4 py-2 rounded-xl transition-colors ${isActive
-                                ? "text-rose-500"
-                                : "text-zinc-400 hover:text-zinc-600"
+                            className={`flex flex-col items-center justify-center gap-1 px-4 py-2 rounded-xl transition-all ${isActive
+                                ? "text-accent scale-110"
+                                : "text-theme-muted hover:text-theme"
                                 }`}
                         >
                             {item.icon}
-                            <span className="text-xs font-medium">{item.label}</span>
+                            <span className="text-[10px] font-bold uppercase tracking-tighter">{item.label}</span>
                         </Link>
                     );
                 })}
             </div>
             {/* Safe area padding for iOS */}
-            <div className="h-safe-area-inset-bottom bg-white" />
+            <div className="h-safe-area-inset-bottom bg-theme-card" />
         </nav>
     );
 }

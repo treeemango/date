@@ -16,8 +16,12 @@ import {
     AboutMeEditModal,
     LookingForEditModal,
     WishlistEditModal,
-    BioEditModal
+    BioEditModal,
+    PhotoEditModal
 } from "@/features/profile/components/ProfileEditModals";
+import { getAvatarUrl } from "@/lib/utils";
+import { getZodiacSign, getInterestDisplay } from "@/lib/zodiacUtils";
+import { formatLocationDisplay } from "@/lib/locationUtils";
 
 interface MobileProfileProps {
     profile?: MockProfile; // Keep for fallback or initial render during load
@@ -54,6 +58,7 @@ export function MobileProfile({ profile: initialMock }: MobileProfileProps) {
     const [isAboutMeModalOpen, setIsAboutMeModalOpen] = useState(false);
     const [isLookingForModalOpen, setIsLookingForModalOpen] = useState(false);
     const [isWishlistModalOpen, setIsWishlistModalOpen] = useState(false);
+    const [isPhotoModalOpen, setIsPhotoModalOpen] = useState(false);
 
 
     const handleSaveProfile = async (updates: ProfileUpdate) => {
@@ -71,8 +76,11 @@ export function MobileProfile({ profile: initialMock }: MobileProfileProps) {
 
     const name = profile?.first_name || initialMock?.name || "User";
     const age = profile?.birth_date ? profileService.calculateAge(profile.birth_date) : (initialMock?.age || 25);
-    const mainImage = profile?.photos?.[0] || initialMock?.image || "/assets/default_avatar.png";
+    const mainImage = profile?.photos?.[0] || initialMock?.image || getAvatarUrl(name);
     const userBio = profile?.bio || initialMock?.bio || "";
+    const displayId = profile?.user_id?.split("-")[0] || (profile as any)?.id?.split("-")[0] || "N/A";
+    const zodiac = getZodiacSign(profile?.birth_date);
+    const userInterests = profile?.interests || [];
 
     return (
         <div className="min-h-screen bg-theme flex flex-col overflow-x-hidden">
@@ -104,7 +112,10 @@ export function MobileProfile({ profile: initialMock }: MobileProfileProps) {
                     {/* Update Cover Button */}
                     {!isLoading && (
                         <div className="absolute top-4 right-16">
-                            <button className="bg-black/40 hover:bg-black/60 text-white text-[10px] font-black px-4 py-2 rounded uppercase backdrop-blur-sm transition-all border border-white/10 tracking-widest">
+                            <button
+                                onClick={() => setIsPhotoModalOpen(true)}
+                                className="bg-black/40 hover:bg-black/60 text-white text-[10px] font-black px-4 py-2 rounded uppercase backdrop-blur-sm transition-all border border-white/10 tracking-widest"
+                            >
                                 Update Cover
                             </button>
                         </div>
@@ -137,11 +148,14 @@ export function MobileProfile({ profile: initialMock }: MobileProfileProps) {
                                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M6 18L18 6M6 6l12 12" /></svg>
                                         </div>
                                         <h2 className="text-2xl font-black drop-shadow-xl">{name}, {age}</h2>
-                                        <button className="p-1 hover:bg-white/20 rounded transition-colors">
+                                        <button
+                                            onClick={() => setIsAboutMeModalOpen(true)}
+                                            className="p-1 hover:bg-white/20 rounded transition-colors"
+                                        >
                                             <svg className="w-5 h-5 text-white/80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>
                                         </button>
                                     </div>
-                                    <p className="text-[11px] font-black tracking-[0.2em] opacity-80 uppercase drop-shadow-md">ID: 112739949531</p>
+                                    <p className="text-[11px] font-black tracking-[0.2em] opacity-80 uppercase drop-shadow-md">ID: {displayId}</p>
                                 </>
                             )}
                         </div>
@@ -204,7 +218,10 @@ export function MobileProfile({ profile: initialMock }: MobileProfileProps) {
                     {/* Photo Sections (Image 0 Design) */}
                     <div className="grid grid-cols-2 gap-4">
                         {/* My Photos */}
-                        <div className="relative aspect-[4/5] rounded-[32px] overflow-hidden group shadow-xl border border-theme-subtle bg-theme-card">
+                        <div
+                            onClick={() => setIsPhotoModalOpen(true)}
+                            className="relative aspect-[4/5] rounded-[32px] overflow-hidden group shadow-xl border border-theme-subtle bg-theme-card active:scale-95 transition-transform cursor-pointer"
+                        >
                             {isLoading ? (
                                 <Skeleton className="w-full h-full" />
                             ) : (
@@ -268,30 +285,30 @@ export function MobileProfile({ profile: initialMock }: MobileProfileProps) {
                                         <Skeleton className="h-2 w-10 opacity-30" />
                                     </div>
                                 ))
-                            ) : (
-                                [
-                                    { label: "Lying on beach", icon: "🏖️", color: "bg-lime-400" },
-                                    { label: "Cars", icon: "🚗", color: "bg-rose-600" },
-                                    { label: "Cooking", icon: "🍳", color: "bg-amber-100 text-black border border-amber-200" },
-                                    { label: "Dancing", icon: "💃", color: "bg-purple-900" },
-                                    { label: "Art", icon: "🎨", color: "bg-pink-400" },
-                                    { label: "Hobbies", icon: "🎀", color: "bg-rose-500" },
-                                    { label: "Movies", icon: "🎬", color: "bg-cyan-700" },
-                                    { label: "Bowling", icon: "🎳", color: "bg-sky-400" },
-                                    { label: "Music", icon: "🎶", color: "bg-blue-600" },
-                                    { label: "Nightlife", icon: "🍸", color: "bg-amber-400" },
-                                    { label: "Sailing", icon: "⛵", color: "bg-orange-400" },
-                                    { label: "Shopping", icon: "🛒", color: "bg-sky-300" }
-                                ].map((interest, idx) => (
-                                    <div key={idx} className="flex flex-col items-center gap-3 group">
-                                        <div className={`w-14 h-14 rounded-full ${interest.color} flex items-center justify-center text-2xl shadow-lg border-2 border-white/20 transform group-hover:scale-110 transition-transform active:scale-90 cursor-pointer`}>
-                                            {interest.icon}
+                            ) : userInterests.length > 0 ? (
+                                userInterests.map((interest, idx) => {
+                                    const display = getInterestDisplay(interest);
+                                    return (
+                                        <div key={idx} className="flex flex-col items-center gap-3 group">
+                                            <div className={`w-14 h-14 rounded-full ${display.color} flex items-center justify-center text-2xl shadow-lg border-2 border-white/20 transform group-hover:scale-110 transition-transform active:scale-90 cursor-pointer`}>
+                                                {display.icon}
+                                            </div>
+                                            <span className="text-[10px] font-bold text-theme-muted uppercase text-center leading-tight tracking-tighter group-hover:text-theme transition-colors">
+                                                {interest}
+                                            </span>
                                         </div>
-                                        <span className="text-[10px] font-bold text-theme-muted uppercase text-center leading-tight tracking-tighter group-hover:text-theme transition-colors">
-                                            {interest.label}
-                                        </span>
-                                    </div>
-                                ))
+                                    );
+                                })
+                            ) : (
+                                <div className="col-span-4 text-center py-8">
+                                    <p className="text-sm text-theme-muted mb-4">No interests added yet</p>
+                                    <button
+                                        onClick={() => setIsInterestsModalOpen(true)}
+                                        className="bg-gradient-to-r from-rose-500 to-purple-600 text-white px-6 py-2 rounded-full text-sm font-bold hover:opacity-90 transition-opacity"
+                                    >
+                                        Add Interests
+                                    </button>
+                                </div>
                             )}
                         </div>
                     </div>
@@ -321,9 +338,10 @@ export function MobileProfile({ profile: initialMock }: MobileProfileProps) {
                                     </>
                                 ) : (
                                     <div className="space-y-2 text-xs">
-                                        <p className="text-theme-muted">Zodiac: <span className="text-[#ff1744] font-bold">♑ Capricorn</span></p>
-                                        <p className="text-theme-muted flex flex-col gap-0.5">Live in: <span className="font-bold text-theme">{profile?.location ? "Secured" : "No answer"}</span></p>
-                                        <p className="text-theme-muted flex flex-col gap-0.5">Work as: <span className="font-bold text-theme">{profile?.bio?.slice(0, 20) || "No answer"}</span></p>
+                                        <p className="text-theme-muted">Zodiac: <span className="text-[#ff1744] font-bold">{zodiac ? `${zodiac.symbol} ${zodiac.name}` : "Not set"}</span></p>
+                                        <p className="text-theme-muted flex flex-col gap-0.5">Live in: <span className="font-bold text-theme">{profile?.location ? formatLocationDisplay(profile.location) : "No answer"}</span></p>
+                                        <p className="text-theme-muted flex flex-col gap-0.5">Work as: <span className="font-bold text-theme">{(profile as any)?.occupation || "No answer"}</span></p>
+                                        <p className="text-theme-muted flex flex-col gap-0.5">Status: <span className="font-bold text-theme">{(profile as any)?.relationship_status || "No answer"}</span></p>
                                     </div>
                                 )}
                             </div>
@@ -387,8 +405,34 @@ export function MobileProfile({ profile: initialMock }: MobileProfileProps) {
             <AboutMeEditModal
                 isOpen={isAboutMeModalOpen}
                 onClose={() => setIsAboutMeModalOpen(false)}
-                data={{} as any}
-                onSave={() => { }}
+                data={{
+                    location: profile?.location ? formatLocationDisplay(profile.location) : "",
+                    occupation: (profile as any)?.occupation || "",
+                    education: (profile as any)?.education || "",
+                    languages: (profile as any)?.languages || "",
+                    relationshipStatus: (profile as any)?.relationship_status || "",
+                    hasKids: (profile as any)?.has_kids || "",
+                    smoking: (profile as any)?.smoking || "",
+                    drinking: (profile as any)?.drinking || "",
+                    height: (profile as any)?.height || "",
+                    bodyType: (profile as any)?.body_type || "",
+                    eyeColor: (profile as any)?.eye_color || "",
+                    hairColor: (profile as any)?.hair_color || ""
+                }}
+                onSave={(data) => handleSaveProfile({
+                    location: data.location,
+                    occupation: data.occupation,
+                    education: data.education,
+                    languages: data.languages,
+                    relationship_status: data.relationshipStatus,
+                    has_kids: data.hasKids,
+                    smoking: data.smoking,
+                    drinking: data.drinking,
+                    height: data.height,
+                    body_type: data.bodyType,
+                    eye_color: data.eyeColor,
+                    hair_color: data.hairColor
+                } as any)}
             />
 
             {/* Looking For Edit Modal */}
@@ -405,6 +449,14 @@ export function MobileProfile({ profile: initialMock }: MobileProfileProps) {
                 onClose={() => setIsWishlistModalOpen(false)}
                 selectedItems={profile?.wishlist || []}
                 onSave={(wishlist) => handleSaveProfile({ wishlist } as any)}
+            />
+
+            {/* Photo Edit Modal */}
+            <PhotoEditModal
+                isOpen={isPhotoModalOpen}
+                onClose={() => setIsPhotoModalOpen(false)}
+                photos={profile?.photos || []}
+                onSave={(photos) => handleSaveProfile({ photos } as any)}
             />
         </div>
     );

@@ -31,21 +31,36 @@ export default function SignInPage() {
             return;
         }
 
-        router.push("/discovery");
+        // Check if profile is complete
+        const { data: { user } } = await supabase.auth.getUser();
+        if (user) {
+            const { data: profile } = await supabase
+                .from('profiles')
+                .select('birth_date')
+                .eq('user_id', user.id)
+                .single();
+
+            if (!profile?.birth_date) {
+                router.push("/onboarding");
+            } else {
+                router.push("/discovery");
+            }
+        }
+
         router.refresh();
     };
 
     return (
-        <main className="min-h-screen flex items-center justify-center bg-zinc-50 p-6">
+        <main className="min-h-screen flex items-center justify-center bg-theme p-6">
             <div className="w-full max-w-md space-y-8">
                 <div className="text-center space-y-2">
-                    <h1 className="text-3xl font-extrabold text-zinc-900">Welcome Back</h1>
-                    <p className="text-zinc-500">Sign in to find your perfect match</p>
+                    <h1 className="text-3xl font-extrabold text-theme">Welcome Back</h1>
+                    <p className="text-theme-muted">Sign in to find your perfect match</p>
                 </div>
 
-                <form onSubmit={handleSignIn} className="bg-white p-8 rounded-3xl shadow-sm border border-zinc-100 space-y-6">
+                <form onSubmit={handleSignIn} className="bg-theme-card p-8 rounded-3xl shadow-sm border border-theme space-y-6">
                     {error && (
-                        <div className="p-3 bg-rose-50 border border-rose-200 text-rose-600 text-sm rounded-xl">
+                        <div className="p-3 bg-[var(--accent-muted)] border border-[var(--accent)] text-[var(--accent)] text-sm rounded-xl">
                             {error}
                         </div>
                     )}
@@ -73,10 +88,10 @@ export default function SignInPage() {
 
                 <div className="relative">
                     <div className="absolute inset-0 flex items-center">
-                        <span className="w-full border-t border-zinc-200" />
+                        <span className="w-full border-t border-theme" />
                     </div>
                     <div className="relative flex justify-center text-xs uppercase">
-                        <span className="bg-zinc-50 px-2 text-zinc-500">Or continue with</span>
+                        <span className="bg-theme px-2 text-theme-muted">Or continue with</span>
                     </div>
                 </div>
 
@@ -101,9 +116,9 @@ export default function SignInPage() {
                     Continue with Google
                 </Button>
 
-                <p className="text-center text-sm text-zinc-500">
+                <p className="text-center text-sm text-theme-muted">
                     Don't have an account?{" "}
-                    <Link href="/sign-up" className="text-rose-500 font-semibold hover:underline">
+                    <Link href="/sign-up" className="accent-text font-semibold hover:underline">
                         Sign Up
                     </Link>
                 </p>

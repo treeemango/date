@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
-import { cloudflareImages } from "@/lib/cloudflare";
+import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
 interface PhotoUploadProps {
@@ -22,23 +22,46 @@ export function PhotoUpload({ onPhotosChange, maxPhotos = 6 }: PhotoUploadProps)
         const newPhotos = [...photos];
 
         try {
+            // Dynamically import the action to ensure it works with Client Components
+            const { getUploadUrl } = await import('@/app/actions/storage');
+
             for (let i = 0; i < files.length; i++) {
                 if (newPhotos.length >= maxPhotos) break;
+                const file = files[i];
 
-                // 1. Get Direct Upload URL from our API
-                const { uploadURL } = await cloudflareImages.getUploadUrl();
+                // 1. Get Presigned URL from Server Action
+                const { success, signedUrl, publicUrl, error } = await getUploadUrl(
+                    file.name,
+                    file.type,
+                    'profiles' // folder
+                );
 
-                // 2. Upload to Cloudflare
-                const uploadedUrl = await cloudflareImages.uploadPhoto(files[i], uploadURL);
+                if (!success || !signedUrl || !publicUrl) {
+                    throw new Error(error || 'Failed to get upload URL');
+                }
 
-                newPhotos.push(uploadedUrl);
+                // 2. Upload directly to R2
+                const uploadRes = await fetch(signedUrl, {
+                    method: 'PUT',
+                    body: file,
+                    headers: {
+                        'Content-Type': file.type,
+                    },
+                });
+
+                if (!uploadRes.ok) {
+                    throw new Error(`Upload failed: ${uploadRes.statusText}`);
+                }
+
+                // 3. Use the public URL
+                newPhotos.push(publicUrl);
             }
 
             setPhotos(newPhotos);
             onPhotosChange(newPhotos);
         } catch (error) {
             console.error("Upload failed:", error);
-            alert("Failed to upload photo. Please check your Cloudflare credentials.");
+            alert("Failed to upload photo. Please try again.");
         } finally {
             setUploading(false);
         }
@@ -54,7 +77,7 @@ export function PhotoUpload({ onPhotosChange, maxPhotos = 6 }: PhotoUploadProps)
         <div className="space-y-4">
             <div className="grid grid-cols-3 gap-3">
                 {photos.map((url, i) => (
-                    <div key={i} className="relative aspect-[3/4] rounded-2xl overflow-hidden bg-zinc-100 group">
+                    <div key={i} className="relative aspect-3/4 rounded-2xl overflow-hidden bg-zinc-100 group">
                         <img src={url} alt={`Upload ${i}`} className="w-full h-full object-cover" />
                         <button
                             onClick={() => removePhoto(i)}
@@ -66,7 +89,7 @@ export function PhotoUpload({ onPhotosChange, maxPhotos = 6 }: PhotoUploadProps)
                 ))}
                 {photos.length < maxPhotos && (
                     <label className={cn(
-                        "relative aspect-[3/4] rounded-2xl border-2 border-dashed border-zinc-200 flex flex-col items-center justify-center cursor-pointer hover:bg-zinc-50 transition-colors",
+                        "relative aspect-3/4 rounded-2xl border-2 border-dashed border-zinc-200 flex flex-col items-center justify-center cursor-pointer hover:bg-zinc-50 transition-colors",
                         uploading && "opacity-50 cursor-not-allowed"
                     )}>
                         <input

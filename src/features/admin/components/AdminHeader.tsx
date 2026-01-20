@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { createClient } from "@/lib/supabase/client";
+import { useRouter } from "next/navigation";
 
 interface AdminHeaderProps {
     title: string;
@@ -9,6 +11,14 @@ interface AdminHeaderProps {
 export function AdminHeader({ title }: AdminHeaderProps) {
     const [showNotifications, setShowNotifications] = useState(false);
     const [showProfile, setShowProfile] = useState(false);
+    const supabase = createClient();
+    const router = useRouter();
+
+    const handleSignOut = async () => {
+        await supabase.auth.signOut();
+        router.push("/sign-in");
+        router.refresh();
+    };
 
     return (
         <header className="bg-gray-900 border-b border-gray-800 px-6 py-4">
@@ -94,7 +104,10 @@ export function AdminHeader({ title }: AdminHeaderProps) {
                                     Activity Log
                                 </button>
                                 <div className="border-t border-gray-700">
-                                    <button className="w-full p-3 text-left text-sm text-rose-400 hover:bg-gray-700 transition-colors">
+                                    <button 
+                                        onClick={handleSignOut}
+                                        className="w-full p-3 text-left text-sm text-rose-400 hover:bg-gray-700 transition-colors"
+                                    >
                                         Sign Out
                                     </button>
                                 </div>

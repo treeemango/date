@@ -6,6 +6,7 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { createClient } from "@/lib/supabase/client";
 import { profileService } from "@/features/profile/service";
 import { Profile } from "@/features/profile/types";
+import { getAvatarUrl } from "@/lib/utils";
 
 interface MobileHeaderProps {
     onOpenSearch?: () => void;
@@ -47,7 +48,7 @@ export function MobileHeader({
         fetchProfile();
     }, [supabase.auth]);
 
-    const avatarImage = profile?.photos?.[0] || "/placeholder-avatar.png";
+    const avatarImage = profile?.photos?.[0] || getAvatarUrl(profile?.first_name);
 
     return (
         <header className="sticky top-0 z-50 w-full bg-theme-header border-b border-theme h-16 px-4 flex items-center justify-between shadow-sm">

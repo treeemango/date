@@ -2,13 +2,15 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Profile } from "@/features/profile/types";
+import { StoryProfile } from "@/features/matching/types";
 import { MockProfile } from "@/mocks/profiles";
+import { getAvatarUrl } from "@/lib/utils";
+import { createClient } from "@/lib/supabase/client";
 
 interface StoryModalProps {
     isOpen: boolean;
     onClose: () => void;
-    profiles: (Profile | MockProfile)[];
+    profiles: (StoryProfile | MockProfile)[];
     initialIndex: number;
 }
 
@@ -17,27 +19,7 @@ export function StoryModal({ isOpen, onClose, profiles, initialIndex }: StoryMod
     const [progress, setProgress] = useState(0);
     const [replyMessage, setReplyMessage] = useState("");
     const [isPaused, setIsPaused] = useState(false);
-
-    useEffect(() => {
-        setCurrentIndex(initialIndex);
-    }, [initialIndex]);
-
-    useEffect(() => {
-        if (!isOpen || isPaused) return;
-
-        setProgress(0);
-        const interval = setInterval(() => {
-            setProgress((prev) => {
-                if (prev >= 100) {
-                    handleNext();
-                    return 0;
-                }
-                return prev + 1;
-            });
-        }, 50);
-
-        return () => clearInterval(interval);
-    }, [isOpen, currentIndex, isPaused]);
+    const [isSending, setIsSending] = useState(false);
 
     const handleNext = () => {
         if (currentIndex < profiles.length - 1) {
@@ -55,23 +37,96 @@ export function StoryModal({ isOpen, onClose, profiles, initialIndex }: StoryMod
         }
     };
 
-    const handleSendReply = () => {
+    const handleSendReply = async () => {
         if (!replyMessage.trim()) return;
-        // TODO: Integrate with chat service to send message
-        console.log(`Sending reply to ${profile && 'first_name' in profile ? profile.first_name : (profile as any)?.name}: ${replyMessage}`);
-        setReplyMessage("");
-        // Optionally navigate to chat after sending
+
+        if (isSending) return;
+        setIsSending(true);
+
+        try {
+            const supabase = createClient();
+            const { data: { user } } = await supabase.auth.getUser();
+            if (!user) throw new Error("Not authenticated");
+
+            const profile = profiles[currentIndex];
+            if (!profile) throw new Error("Story unavailable for replies");
+
+            let storyId = 'storyId' in profile ? profile.storyId : undefined;
+            const toUserId = 'user_id' in profile ? profile.user_id : undefined;
+
+            if (!toUserId) throw new Error("Story unavailable for replies");
+
+            if (!storyId) {
+                const { data: latestStory } = await supabase
+                    .from('stories')
+                    .select('id')
+                    .eq('user_id', toUserId)
+                    .gt('expires_at', new Date().toISOString())
+                    .order('created_at', { ascending: false })
+                    .limit(1)
+                    .maybeSingle();
+
+                storyId = latestStory?.id;
+            }
+
+            if (!storyId) throw new Error("Story unavailable for replies");
+
+            const { error } = await supabase
+                .from('story_replies')
+                .insert({
+                    story_id: storyId,
+                    from_user_id: user.id,
+                    to_user_id: toUserId,
+                    message: replyMessage.trim()
+                });
+
+            if (error) throw error;
+
+            setReplyMessage("");
+        } catch (error) {
+            console.error("Failed to send story reply:", error);
+            alert("Failed to send reply.");
+        } finally {
+            setIsSending(false);
+        }
     };
+
+    useEffect(() => {
+        setCurrentIndex(initialIndex);
+    }, [initialIndex]);
+
+    useEffect(() => {
+        if (!isOpen || isPaused) return;
+
+        setProgress(0);
+        const interval = setInterval(() => {
+            setProgress((prev) => {
+                if (prev >= 100) {
+                    return 100;
+                }
+                return prev + 1;
+            });
+        }, 50);
+
+        return () => clearInterval(interval);
+    }, [isOpen, currentIndex, isPaused]);
+
+    useEffect(() => {
+        if (progress >= 100) {
+            handleNext();
+        }
+    }, [progress, handleNext]);
 
     if (!isOpen) return null;
 
     const profile = profiles[currentIndex];
     const name = 'first_name' in profile ? profile.first_name : profile.name;
-    const image = 'photos' in profile ? (profile.photos?.[0] || "/assets/default_avatar.png") : profile.image;
+    const storyUrl = 'storyUrl' in profile ? profile.storyUrl : null;
+    const image = storyUrl || ('photos' in profile ? (profile.photos?.[0] || getAvatarUrl(name)) : profile.image);
     const userId = 'user_id' in profile ? profile.user_id : profile.id;
 
     return (
-        <div className="fixed inset-0 z-[100] bg-black flex items-center justify-center">
+        <div className="fixed inset-0 z-100 bg-black flex items-center justify-center">
             {/* Backdrop for closing */}
             <div className="absolute inset-0 cursor-pointer" onClick={onClose} />
 
@@ -142,7 +197,7 @@ export function StoryModal({ isOpen, onClose, profiles, initialIndex }: StoryMod
                 </div>
 
                 {/* Quick Reply Input Bar */}
-                <div className="absolute bottom-0 inset-x-0 p-4 bg-gradient-to-t from-black/80 to-transparent z-20">
+                <div className="absolute bottom-0 inset-x-0 p-4 bg-linear-to-t from-black/80 to-transparent z-20">
                     <div className="flex items-center gap-3">
                         <input
                             type="text"
@@ -156,11 +211,19 @@ export function StoryModal({ isOpen, onClose, profiles, initialIndex }: StoryMod
                         />
                         <button
                             onClick={handleSendReply}
-                            className="w-10 h-10 rounded-full bg-[#00b59b] hover:bg-[#00a38b] text-white flex items-center justify-center transition-colors"
+                            className="w-10 h-10 rounded-full bg-[#00b59b] hover:bg-[#00a38b] text-white flex items-center justify-center transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            disabled={isSending || !replyMessage.trim()}
                         >
-                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
-                            </svg>
+                            {isSending ? (
+                                <svg className="w-5 h-5 animate-spin" viewBox="0 0 24 24" fill="none">
+                                    <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2" opacity="0.3" />
+                                    <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="2" />
+                                </svg>
+                            ) : (
+                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                                </svg>
+                            )}
                         </button>
                         <Link
                             href={`/profile/chat?id=${userId}`}

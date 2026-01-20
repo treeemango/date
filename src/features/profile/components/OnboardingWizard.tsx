@@ -8,6 +8,7 @@ import { useLocation } from "@/hooks/useLocation";
 import { profileService } from "../service";
 import { Gender } from "../types";
 import { useRouter } from "next/navigation";
+import { PhotoUpload } from "./PhotoUpload";
 import { User } from "@supabase/supabase-js";
 
 export function OnboardingWizard() {
@@ -21,6 +22,7 @@ export function OnboardingWizard() {
         birthDate: "",
         gender: "" as Gender,
         bio: "",
+        photos: [] as string[],
     });
     const [loading, setLoading] = useState(false);
 
@@ -37,6 +39,7 @@ export function OnboardingWizard() {
         if (!user) return;
         setLoading(true);
         try {
+            // Note: Photos are handled separately via the media storage system
             await profileService.upsertProfile({
                 user_id: user.id,
                 first_name: formData.firstName,
@@ -44,7 +47,7 @@ export function OnboardingWizard() {
                 gender: formData.gender,
                 bio: formData.bio,
                 location: location ? { latitude: location.latitude, longitude: location.longitude } : null,
-                photos: [],
+                photos: formData.photos,
             });
             router.push("/discovery");
         } catch (error) {
@@ -59,12 +62,12 @@ export function OnboardingWizard() {
     return (
         <div className="max-w-md w-full mx-auto p-6 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
             <div className="space-y-2 text-center">
-                <h1 className="text-3xl font-bold tracking-tight">
+                <h1 className="text-3xl font-bold tracking-tight text-theme">
                     {step === 1 && "The Basics"}
                     {step === 2 && "Where are you?"}
                     {step === 3 && "About You"}
                 </h1>
-                <p className="text-zinc-500">
+                <p className="text-theme-muted">
                     Step {step} of 3
                 </p>
             </div>
@@ -84,7 +87,7 @@ export function OnboardingWizard() {
                         onChange={(e) => setFormData({ ...formData, birthDate: e.target.value })}
                     />
                     <div className="space-y-2">
-                        <label className="text-sm font-medium text-zinc-700 ml-1">Gender</label>
+                        <label className="text-sm font-medium text-theme-label ml-1">Gender</label>
                         <div className="grid grid-cols-2 gap-2">
                             {['male', 'female', 'non-binary', 'other'].map((g) => (
                                 <Button
@@ -113,7 +116,7 @@ export function OnboardingWizard() {
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
                             </svg>
                         </div>
-                        <p className="text-zinc-600">We use your location to find matches nearby.</p>
+                        <p className="text-theme-secondary">We use your location to find matches nearby.</p>
                         <Button
                             variant="outline"
                             onClick={getLocation}
@@ -131,11 +134,18 @@ export function OnboardingWizard() {
             )}
 
             {step === 3 && (
-                <div className="space-y-4">
+                <div className="space-y-6">
                     <div className="space-y-2">
-                        <label className="text-sm font-medium text-zinc-700 ml-1">Bio</label>
+                        <label className="text-sm font-medium text-theme-label ml-1">Your Photos</label>
+                        <PhotoUpload
+                            maxPhotos={6}
+                            onPhotosChange={(photos) => setFormData({ ...formData, photos })}
+                        />
+                    </div>
+                    <div className="space-y-2">
+                        <label className="text-sm font-medium text-theme-label ml-1">Bio</label>
                         <textarea
-                            className="w-full rounded-2xl border border-zinc-200 p-4 focus:ring-2 focus:ring-rose-500 outline-none transition-all h-32"
+                            className="w-full rounded-2xl border border-theme bg-theme-input text-theme p-4 focus:ring-2 focus:ring-[var(--accent)] outline-none transition-all h-32"
                             placeholder="Tell us a bit about yourself..."
                             value={formData.bio}
                             onChange={(e) => setFormData({ ...formData, bio: e.target.value })}

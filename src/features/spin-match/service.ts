@@ -1,6 +1,8 @@
-import { supabase } from "@/lib/supabase";
+import { createClient } from "@/lib/supabase/client";
 import { SpinCandidate, SpinMatchResult } from "./types";
 import { videoService } from "@/features/video";
+
+const getSupabase = () => createClient();
 
 export const spinMatchService = {
     /**
@@ -15,6 +17,7 @@ export const spinMatchService = {
         maxAge: number = 100,
         interestedIn: string[] = ['male', 'female']
     ): Promise<SpinCandidate[]> {
+        const supabase = getSupabase();
         const { data, error } = await supabase.rpc('get_spin_candidates', {
             p_user_id: userId,
             p_lat: lat,
@@ -33,6 +36,7 @@ export const spinMatchService = {
      * Create instant match from spin result
      */
     async createSpinMatch(fromUserId: string, toUserId: string): Promise<string> {
+        const supabase = getSupabase();
         const { data, error } = await supabase.rpc('create_spin_match', {
             p_from_user_id: fromUserId,
             p_to_user_id: toUserId,

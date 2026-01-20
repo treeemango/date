@@ -9,6 +9,7 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { profileService } from "@/features/profile/service";
 import { Profile } from "@/features/profile/types";
 import { createClient } from "@/lib/supabase/client";
+import { getAvatarUrl } from "@/lib/utils";
 
 export function DatingHeader() {
     const [activeModal, setActiveModal] = useState<"flirty" | "search" | "profile" | null>(null);
@@ -31,8 +32,8 @@ export function DatingHeader() {
         fetchProfile();
     }, [supabase.auth]);
 
-    const avatarUrl = profile?.photos?.[0] || "https://images.unsplash.com/photo-1544005313-94ddf0286df2";
     const displayName = profile?.first_name || "User";
+    const avatarUrl = profile?.photos?.[0] || getAvatarUrl(displayName);
 
     return (
         <header className="sticky top-0 z-40 w-full bg-theme-header border-b border-theme px-4 h-16 flex items-center justify-between">

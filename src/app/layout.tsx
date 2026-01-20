@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ThemeProvider } from "@/contexts/ThemeContext";
+import { NotificationsProvider } from "@/contexts/NotificationsContext";
+import NotificationToast from "@/components/ui/NotificationToast";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -38,9 +40,12 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <ThemeProvider>
-          <div className="pb-20">
-            {children}
-          </div>
+          <NotificationsProvider>
+            <div className="pb-20">
+              {children}
+            </div>
+            <NotificationToast />
+          </NotificationsProvider>
         </ThemeProvider>
       </body>
     </html>

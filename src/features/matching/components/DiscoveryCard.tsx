@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Profile } from "../../profile/types";
 import { Button } from "@/components/ui/Button";
+import { getAvatarUrl } from "@/lib/utils";
 
 interface DiscoveryCardProps {
     profile: Profile;
@@ -17,7 +18,7 @@ export function DiscoveryCard({ profile, onSwipe }: DiscoveryCardProps) {
             <Link href="/profile/chat" className="absolute inset-x-0 top-0 bottom-20 z-0">
                 {/* Photo */}
                 <img
-                    src={profile.photos[0] || "/placeholder-avatar.png"}
+                    src={profile.photos?.[0] || getAvatarUrl(profile.first_name)}
                     alt={profile.first_name}
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
@@ -25,6 +26,35 @@ export function DiscoveryCard({ profile, onSwipe }: DiscoveryCardProps) {
 
             {/* Gradient Overlay */}
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+
+            {/* Online Status Badge */}
+            <div className="absolute top-4 left-4 flex items-center gap-1.5 bg-black/40 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10">
+                <div className="w-2.5 h-2.5 bg-emerald-500 rounded-full animate-pulse" />
+                <span className="text-xs text-white font-medium">Online with Cam</span>
+            </div>
+
+            {/* Quick Action CTAs - Chat & Video */}
+            <div className="absolute top-4 right-4 flex gap-2">
+                <Link
+                    href={`/profile/chat?id=${profile.user_id}&view=chat`}
+                    className="bg-emerald-500/90 backdrop-blur-md px-4 py-2 rounded-full flex items-center gap-2 border border-emerald-400/30 hover:bg-emerald-500 transition-colors shadow-lg shadow-emerald-500/20 active:scale-95"
+                    title="Chat Now"
+                >
+                    <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M2 5a2 2 0 012-2h7a2 2 0 012 2v4a2 2 0 01-2 2H9l-3 3v-3H4a2 2 0 01-2-2V5z" />
+                    </svg>
+                    <span className="text-xs text-white font-bold uppercase tracking-wide">Chat</span>
+                </Link>
+                <Link
+                    href={`/profile/chat?id=${profile.user_id}&view=video`}
+                    className="bg-sky-500/90 backdrop-blur-md p-2 rounded-full flex items-center justify-center border border-sky-400/30 hover:bg-sky-500 transition-colors shadow-lg shadow-sky-500/20 active:scale-95"
+                    title="Video Call"
+                >
+                    <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M2 6a2 2 0 012-2h6a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V6zM14.553 7.106A1 1 0 0014 8v4a1 1 0 00.553.894l2 1A1 1 0 0018 13V7a1 1 0 00-1.447-.894l-2 1z" />
+                    </svg>
+                </Link>
+            </div>
 
             {/* Info */}
             <div className="absolute bottom-0 left-0 right-0 p-6 text-white space-y-2">

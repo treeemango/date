@@ -6,6 +6,8 @@ import { SpinWheel, SpinMatchResult, spinMatchService, SpinCandidate, SpinState 
 import { VideoCallModal, videoService, VideoCall } from "@/features/video";
 import { profileService } from "@/features/profile/service";
 import { Profile } from "@/features/profile/types";
+import { createClient } from "@/lib/supabase/client";
+import { chatService } from "@/features/chat/service";
 
 export default function SpinMatchPage() {
     const [candidates, setCandidates] = useState<SpinCandidate[]>([]);
@@ -15,14 +17,18 @@ export default function SpinMatchPage() {
     const [activeCall, setActiveCall] = useState<VideoCall | null>(null);
     const [isStartingCall, setIsStartingCall] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
+    const [currentUser, setCurrentUser] = useState<any>(null);
     const router = useRouter();
 
-    // TODO: Get real user ID from auth context
-    const userId = "demo-user-id";
+    const userId = currentUser?.id;
 
     useEffect(() => {
-        const fetchCandidates = async () => {
+        const fetchData = async () => {
             try {
+                const supabase = createClient();
+                const { data: { user } } = await supabase.auth.getUser();
+                setCurrentUser(user);
+
                 const profiles = await profileService.getDiscoveryProfiles(8);
                 const spinCandidates: SpinCandidate[] = profiles.map((p: Profile) => ({
                     user_id: p.user_id,
@@ -44,7 +50,7 @@ export default function SpinMatchPage() {
                 setIsLoading(false);
             }
         };
-        fetchCandidates();
+        fetchData();
     }, []);
 
     const handleSpin = () => {
@@ -52,35 +58,38 @@ export default function SpinMatchPage() {
     };
 
     const handleSpinComplete = async (winner: SpinCandidate) => {
+        if (!userId) {
+            alert("Please sign in to start matching!");
+            setSpinState('idle');
+            return;
+        }
+
         setMatchedUser(winner);
 
         // Create match and immediately start video call
         try {
-            const newMatchId = `mock-match-${Date.now()}`;
+            const newMatchId = await chatService.getOrCreateMatch(userId, winner.user_id);
             setMatchId(newMatchId);
 
             // Immediately transition to video call
             setSpinState('video-calling');
 
-            // In production, this would initiate a real call:
-            // const call = await spinMatchService.startSpinVideoCall(newMatchId, userId, winner.user_id);
-            // setActiveCall(call);
+            const call = await videoService.initiateCall(newMatchId, userId, winner.user_id);
+            setActiveCall(call);
         } catch (error) {
-            console.error('Failed to create match:', error);
+            console.error('Failed to create match or call:', error);
             setSpinState('idle');
         }
     };
 
     const handleVideoChat = async () => {
-        if (!matchedUser || !matchId) return;
+        if (!matchedUser || !matchId || !userId) return;
 
         setIsStartingCall(true);
         try {
-            // Demo mode - show alert
-            alert(`Video call would start with ${matchedUser.first_name}! This requires authentication.`);
-            // const call = await spinMatchService.startSpinVideoCall(matchId, userId, matchedUser.user_id);
-            // setActiveCall(call);
-            // setSpinState('video-calling');
+            const call = await videoService.initiateCall(matchId, userId, matchedUser.user_id);
+            setActiveCall(call);
+            setSpinState('video-calling');
         } catch (error) {
             console.error('Failed to start video call:', error);
         } finally {
@@ -132,18 +141,9 @@ export default function SpinMatchPage() {
             </main>
 
             {/* Video Call - Starts Immediately After Match */}
-            {spinState === 'video-calling' && matchedUser && (
+            {spinState === 'video-calling' && matchedUser && activeCall && userId && (
                 <VideoCallModal
-                    call={{
-                        id: matchId || 'demo-call',
-                        match_id: matchId || 'demo-match',
-                        caller_id: userId,
-                        callee_id: matchedUser.user_id,
-                        status: 'active',
-                        started_at: new Date().toISOString(),
-                        ended_at: null,
-                        created_at: new Date().toISOString(),
-                    }}
+                    call={activeCall}
                     localUserId={userId}
                     remoteUser={{
                         user_id: matchedUser.user_id,

@@ -92,8 +92,8 @@ export const InterestsEditModal = ({ isOpen, onClose, selectedInterests, onSave 
                         key={interest}
                         onClick={() => toggleInterest(interest)}
                         className={`px-4 py-2 rounded-full text-sm font-medium transition-all border ${selected.includes(interest)
-                                ? "bg-rose-500 text-white border-rose-500"
-                                : "bg-white text-gray-600 border-gray-200 hover:border-gray-300"
+                            ? "bg-rose-500 text-white border-rose-500"
+                            : "bg-white text-gray-600 border-gray-200 hover:border-gray-300"
                             }`}
                     >
                         {interest}
@@ -159,29 +159,29 @@ export const AboutMeEditModal = ({ isOpen, onClose, data, onSave }: AboutMeModal
     };
 
     const renderSelect = (field: keyof AboutMeData, label: string, options: string[]) => (
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 py-3 border-b border-gray-50">
-            <label className="text-sm font-medium text-gray-600 sm:w-48 flex-shrink-0">{label}</label>
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2 py-3 border-b border-gray-100 italic">
+            <label className="text-sm font-bold text-gray-800 sm:w-48 flex-shrink-0">{label}</label>
             <select
                 value={formData[field]}
                 onChange={(e) => handleChange(field, e.target.value)}
-                className="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-rose-300 focus:ring-2 focus:ring-rose-100 transition-all"
+                className="flex-1 border-2 border-gray-300 rounded-xl px-4 py-2.5 text-sm font-semibold text-gray-900 focus:outline-none focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10 transition-all bg-gray-50/50 appearance-none cursor-pointer"
             >
                 {options.map(opt => (
-                    <option key={opt} value={opt}>{opt}</option>
+                    <option key={opt} value={opt} className="text-gray-900 font-medium">{opt}</option>
                 ))}
             </select>
         </div>
     );
 
     const renderInput = (field: keyof AboutMeData, label: string, placeholder: string) => (
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 py-3 border-b border-gray-50">
-            <label className="text-sm font-medium text-gray-600 sm:w-48 flex-shrink-0">{label}</label>
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2 py-3 border-b border-gray-100 italic">
+            <label className="text-sm font-bold text-gray-800 sm:w-48 flex-shrink-0">{label}</label>
             <input
                 type="text"
                 value={formData[field]}
                 onChange={(e) => handleChange(field, e.target.value)}
                 placeholder={placeholder}
-                className="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-rose-300 focus:ring-2 focus:ring-rose-100 transition-all"
+                className="flex-1 border-2 border-gray-300 rounded-xl px-4 py-2.5 text-sm font-semibold text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10 transition-all bg-gray-50/50"
             />
         </div>
     );
@@ -369,8 +369,8 @@ export const WishlistEditModal = ({ isOpen, onClose, selectedItems, onSave }: Wi
                         key={cat.id}
                         onClick={() => setActiveCategory(cat.id)}
                         className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-all ${activeCategory === cat.id
-                                ? "text-rose-500 border-rose-500"
-                                : "text-gray-400 border-transparent hover:text-gray-600"
+                            ? "text-rose-500 border-rose-500"
+                            : "text-gray-400 border-transparent hover:text-gray-600"
                             }`}
                     >
                         <span>{cat.icon}</span>
@@ -390,8 +390,8 @@ export const WishlistEditModal = ({ isOpen, onClose, selectedItems, onSave }: Wi
                     <div
                         key={item.id}
                         className={`flex items-center gap-4 p-3 rounded-xl border transition-all ${selected.includes(item.id)
-                                ? "border-rose-300 bg-rose-50"
-                                : "border-gray-100 bg-white"
+                            ? "border-rose-300 bg-rose-50"
+                            : "border-gray-100 bg-white"
                             }`}
                     >
                         <div className="w-20 h-20 rounded-lg overflow-hidden flex-shrink-0">
@@ -403,8 +403,8 @@ export const WishlistEditModal = ({ isOpen, onClose, selectedItems, onSave }: Wi
                         <button
                             onClick={() => toggleItem(item.id)}
                             className={`px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wide transition-all border ${selected.includes(item.id)
-                                    ? "bg-rose-500 text-white border-rose-500"
-                                    : "bg-white text-rose-500 border-rose-200 hover:border-rose-400"
+                                ? "bg-rose-500 text-white border-rose-500"
+                                : "bg-white text-rose-500 border-rose-200 hover:border-rose-400"
                                 }`}
                         >
                             {selected.includes(item.id) ? "Added" : "Add to Wishlist"}
@@ -456,6 +456,35 @@ export const BioEditModal = ({ isOpen, onClose, bio, onSave }: BioModalProps) =>
             >
                 Save
             </button>
+        </ProfileEditModalBase>
+    );
+};
+
+// Photo Edit Modal
+import { PhotoUpload } from "./PhotoUpload";
+
+interface PhotoModalProps {
+    isOpen: boolean;
+    onClose: () => void;
+    photos: string[];
+    onSave: (photos: string[]) => void;
+}
+
+export const PhotoEditModal = ({ isOpen, onClose, photos, onSave }: PhotoModalProps) => {
+    return (
+        <ProfileEditModalBase isOpen={isOpen} onClose={onClose} title="Manage Photos">
+            <PhotoUpload
+                maxPhotos={6}
+                onPhotosChange={onSave}
+            />
+            <div className="mt-4 text-center">
+                <button
+                    onClick={onClose}
+                    className="w-full bg-rose-500 hover:bg-rose-600 text-white font-bold py-3.5 rounded-xl transition-colors uppercase tracking-wider text-sm"
+                >
+                    Done
+                </button>
+            </div>
         </ProfileEditModalBase>
     );
 };

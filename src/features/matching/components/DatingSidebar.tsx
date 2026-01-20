@@ -3,6 +3,7 @@ import Link from "next/link";
 import { profileService } from "@/features/profile/service";
 import { Profile } from "@/features/profile/types";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { getAvatarUrl } from "@/lib/utils";
 
 export function DatingSidebar() {
     const [profiles, setProfiles] = useState<Profile[]>([]);
@@ -54,7 +55,7 @@ export function DatingSidebar() {
                             className="flex gap-3 items-center group cursor-pointer hover:bg-theme-secondary p-2 rounded-lg transition-colors border border-transparent hover:border-theme-subtle"
                         >
                             <div className="relative w-12 h-12 rounded-lg overflow-hidden flex-shrink-0">
-                                <img src={profile.photos?.[0] || "/assets/default_avatar.png"} alt={profile.first_name} className="w-full h-full object-cover" />
+                                <img src={profile.photos?.[0] || getAvatarUrl(profile.first_name)} alt={profile.first_name} className="w-full h-full object-cover" />
                             </div>
                             <div className="flex-1 min-w-0">
                                 <div className="flex items-center gap-1">
@@ -91,8 +92,8 @@ export function DatingSidebar() {
                             className="flex gap-3 items-center group cursor-pointer hover:bg-theme-secondary p-2 rounded-lg transition-colors relative border border-transparent hover:border-theme-subtle"
                         >
                             <div className="relative w-12 h-12 rounded-lg overflow-hidden flex-shrink-0">
-                                <img src={profile.photos?.[0] || "/assets/default_avatar.png"} alt={profile.first_name} className="w-full h-full object-cover" />
-                                <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-500 border-2 border-white rounded-full" />
+                                <img src={profile.photos?.[0] || getAvatarUrl(profile.first_name)} alt={profile.first_name} className="w-full h-full object-cover" />
+                                <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-500 border-2 border-theme rounded-full" />
                             </div>
                             <div className="flex-1 min-w-0">
                                 <div className="flex items-center justify-between">

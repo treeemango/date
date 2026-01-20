@@ -21,3 +21,12 @@ export interface DiscoveryFilters {
     max_age: number;
     max_distance_km: number;
 }
+
+export interface StoryProfile {
+    user_id: string;
+    first_name: string;
+    photos: string[];
+    storyId?: string;
+    storyUrl?: string | null;
+    created_at?: string;
+}

@@ -5,6 +5,8 @@ export interface Message {
     match_id: string;
     sender_id: string;
     content: string;
+    media_url?: string;
+    media_type?: 'image' | 'video' | 'audio';
     is_read: boolean;
     created_at: string;
 }

@@ -20,4 +20,6 @@ export interface Profile {
     mood?: Mood | null;
 }
 
-export interface ProfileUpdate extends Partial<Omit<Profile, 'user_id' | 'created_at'>> { }
+export interface ProfileUpdate extends Partial<Omit<Profile, 'user_id' | 'created_at'>> {
+    photos?: string[];
+}

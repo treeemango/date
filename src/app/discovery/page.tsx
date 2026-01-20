@@ -1,25 +1,23 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { DatingHeader } from "@/features/matching/components/DatingHeader";
-import { DatingStories } from "@/features/matching/components/DatingStories";
-import { DatingGrid } from "@/features/matching/components/DatingGrid";
-import { DatingSidebar } from "@/features/matching/components/DatingSidebar";
-import { VideoInviteOverlay } from "@/features/matching/components/VideoInviteOverlay";
+import { useState } from "react";
+import dynamic from "next/dynamic";
 import { useRandomVideoInvite } from "@/features/video/hooks/useRandomVideoInvite";
-import { BottomNav } from "@/components/layout/BottomNav";
-import { ResponsiveLayout } from "@/components/layout/ResponsiveLayout";
-import { MobileDiscovery } from "@/features/mobile-ui/views/MobileDiscovery";
 import { Spinner } from "@/components/ui/Spinner";
 
-export default function DiscoveryPage() {
-    const [isLoading, setIsLoading] = useState(true);
-    const videoInvite = useRandomVideoInvite(45000); // Show invite every 45 seconds
+// Dynamic imports for heavy components - these won't block initial page load
+const ResponsiveLayout = dynamic(() => import("@/components/layout/ResponsiveLayout").then(m => ({ default: m.ResponsiveLayout })), { ssr: false });
+const MobileDiscovery = dynamic(() => import("@/features/mobile-ui/views/MobileDiscovery").then(m => ({ default: m.MobileDiscovery })));
+const DatingHeader = dynamic(() => import("@/features/matching/components/DatingHeader").then(m => ({ default: m.DatingHeader })));
+const DatingStories = dynamic(() => import("@/features/matching/components/DatingStories").then(m => ({ default: m.DatingStories })));
+const DatingGrid = dynamic(() => import("@/features/matching/components/DatingGrid").then(m => ({ default: m.DatingGrid })));
+const DatingSidebar = dynamic(() => import("@/features/matching/components/DatingSidebar").then(m => ({ default: m.DatingSidebar })));
+const VideoInviteOverlay = dynamic(() => import("@/features/matching/components/VideoInviteOverlay").then(m => ({ default: m.VideoInviteOverlay })));
+const BottomNav = dynamic(() => import("@/components/layout/BottomNav").then(m => ({ default: m.BottomNav })));
 
-    useEffect(() => {
-        const timer = setTimeout(() => setIsLoading(false), 1500);
-        return () => clearTimeout(timer);
-    }, []);
+export default function DiscoveryPage() {
+    const [isLoading, setIsLoading] = useState(false);
+    const videoInvite = useRandomVideoInvite(45000); // Show invite every 45 seconds
 
     return (
         <ResponsiveLayout

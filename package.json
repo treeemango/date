@@ -11,10 +11,14 @@
     "migrate:dry": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts\\run_migrations.ps1 -DryRun"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.971.0",
+    "@aws-sdk/s3-request-presigner": "^3.970.0",
     "@ducanh2912/next-pwa": "^10.2.9",
     "@stripe/stripe-js": "^8.6.1",
     "@supabase/ssr": "^0.8.0",
     "@supabase/supabase-js": "^2.90.1",
+    "@upstash/ratelimit": "^2.0.8",
+    "@upstash/redis": "^1.36.1",
     "clsx": "^2.1.1",
     "framer-motion": "^12.26.2",
     "next": "16.1.2",

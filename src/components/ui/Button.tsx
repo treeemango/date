@@ -10,10 +10,10 @@ export interface ButtonProps
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     ({ className, variant = 'primary', size = 'md', ...props }, ref) => {
         const variants = {
-            primary: 'bg-rose-500 text-white hover:bg-rose-600 shadow-md',
-            secondary: 'bg-zinc-900 text-white hover:bg-zinc-800',
-            outline: 'border border-zinc-200 bg-transparent hover:bg-zinc-100',
-            ghost: 'hover:bg-zinc-100',
+            primary: 'accent-bg text-white hover:opacity-90 shadow-md',
+            secondary: 'bg-theme-secondary text-theme hover:opacity-90',
+            outline: 'border border-theme bg-transparent text-theme hover:bg-[var(--background-hover)]',
+            ghost: 'text-theme hover:bg-[var(--background-hover)]',
         };
 
         const sizes = {

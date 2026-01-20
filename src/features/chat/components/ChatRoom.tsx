@@ -22,9 +22,11 @@ export function ChatRoom({ matchId, userId, recipient }: ChatRoomProps) {
     const [activeCall, setActiveCall] = useState<VideoCall | null>(null);
     const [incomingCall, setIncomingCall] = useState<VideoCall | null>(null);
     const [isCallInitiator, setIsCallInitiator] = useState(false);
+    const [isUploadingMedia, setIsUploadingMedia] = useState(false);
     const scrollRef = useRef<HTMLDivElement>(null);
     const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
     const presenceChannelRef = useRef<any>(null);
+    const fileInputRef = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
         // 1. Load History
@@ -43,7 +45,24 @@ export function ChatRoom({ matchId, userId, recipient }: ChatRoomProps) {
         // 2. Subscribe to Realtime Messages
         const msgChannel = chatService.subscribeToMessages(matchId, (msg) => {
             setMessages((prev) => {
+                // 1. If we already have this real message (by ID), skip
                 if (prev.find(p => p.id === msg.id)) return prev;
+
+                // 2. If message is from current user, look for a matching optimistic message to replace
+                if (msg.sender_id === userId) {
+                    const tempIndex = prev.findIndex(p =>
+                        p.id.startsWith('temp-') &&
+                        p.content === msg.content
+                    );
+
+                    if (tempIndex !== -1) {
+                        const next = [...prev];
+                        next[tempIndex] = msg; // Replace temp with real (keeps order correct)
+                        return next;
+                    }
+                }
+
+                // 3. Otherwise add as new
                 return [...prev, msg];
             });
         });
@@ -97,15 +116,34 @@ export function ChatRoom({ matchId, userId, recipient }: ChatRoomProps) {
 
     const handleSend = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!newMessage.trim()) return;
+        if (!newMessage.trim() && !isUploadingMedia) return;
 
         const content = newMessage;
         setNewMessage("");
 
+        // Optimistic Update
+        const tempId = `temp-${Date.now()}`;
+        const optimisticMsg: Message = {
+            id: tempId,
+            match_id: matchId,
+            sender_id: userId,
+            content: content,
+            created_at: new Date().toISOString(),
+            is_read: false
+        };
+
+        setMessages(prev => [...prev, optimisticMsg]);
+
         try {
             await chatService.sendMessage(matchId, userId, content);
+            // The real-time subscription will handle replacing/adding the real message
+            // and our useEffect for messages already filters by ID if we manage IDs correctly.
+            // However, since the server message will have a real UUID, we should remove the temp one
+            // once the real one arrives or if we get a confirmation.
         } catch (error) {
             console.error("Send failed:", error);
+            setMessages(prev => prev.filter(m => m.id !== tempId));
+            alert("Failed to send message. Please try again.");
         }
     };
 
@@ -159,6 +197,31 @@ export function ChatRoom({ matchId, userId, recipient }: ChatRoomProps) {
         setIsCallInitiator(false);
     };
 
+    const handleMediaUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        setIsUploadingMedia(true);
+        try {
+            const { uploadChatMedia } = await import('@/app/actions/storage');
+            const formData = new FormData();
+            formData.append('file', file);
+            const result = await uploadChatMedia(formData);
+
+            if (!result.success) {
+                throw new Error(result.error || 'Upload failed');
+            }
+
+            await chatService.sendMessage(matchId, userId, '', result.publicUrl, result.mediaType);
+        } catch (error) {
+            console.error('Media upload failed:', error);
+            alert('Failed to upload media. Please try again.');
+        } finally {
+            setIsUploadingMedia(false);
+            if (fileInputRef.current) fileInputRef.current.value = '';
+        }
+    };
+
     if (loading) return (
         <div className="flex-1 flex items-center justify-center">
             <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-rose-500" />
@@ -166,18 +229,18 @@ export function ChatRoom({ matchId, userId, recipient }: ChatRoomProps) {
     );
 
     return (
-        <div className="flex flex-col h-full bg-white">
+        <div className="flex flex-col h-full bg-theme-card border border-theme-subtle rounded-3xl overflow-hidden shadow-2xl">
             {/* Header */}
-            <header className="p-4 border-b border-zinc-100 flex items-center justify-between">
+            <header className="p-4 border-b border-theme-subtle flex items-center justify-between bg-black/10 backdrop-blur-sm">
                 <div className="flex items-center gap-3">
-                    <div className="h-10 w-10 rounded-full overflow-hidden bg-zinc-200">
+                    <div className="h-10 w-10 rounded-full overflow-hidden bg-theme-secondary border border-theme-subtle">
                         <img src={recipient.photos[0]} alt={recipient.first_name} className="w-full h-full object-cover" />
                     </div>
                     <div>
-                        <h3 className="font-bold text-zinc-900">{recipient.first_name}</h3>
+                        <h3 className="font-bold text-theme">{recipient.first_name}</h3>
                         <p className={cn(
-                            "text-xs font-medium",
-                            isRecipientOnline ? "text-green-500" : "text-zinc-400"
+                            "text-[10px] font-black uppercase tracking-tighter",
+                            isRecipientOnline ? "text-green-500" : "text-theme-muted opacity-60"
                         )}>
                             {isRecipientOnline ? "Online" : "Offline"}
                         </p>
@@ -188,7 +251,7 @@ export function ChatRoom({ matchId, userId, recipient }: ChatRoomProps) {
                     {/* Video Call Button */}
                     <button
                         onClick={handleStartVideoCall}
-                        className="p-2 text-zinc-400 hover:text-rose-500 transition-colors"
+                        className="p-2 text-theme-muted hover:text-accent transition-colors"
                         title="Start Video Call"
                     >
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
@@ -197,7 +260,7 @@ export function ChatRoom({ matchId, userId, recipient }: ChatRoomProps) {
                     </button>
                     <button
                         onClick={handleReport}
-                        className="p-2 text-zinc-400 hover:text-rose-500 transition-colors"
+                        className="p-2 text-theme-muted hover:text-accent transition-colors"
                         title="Report User"
                     >
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
@@ -210,39 +273,71 @@ export function ChatRoom({ matchId, userId, recipient }: ChatRoomProps) {
             {/* Messages */}
             <div
                 ref={scrollRef}
-                className="flex-1 overflow-y-auto p-4 space-y-4 bg-zinc-50/50"
+                className="flex-1 overflow-y-auto p-4 space-y-4 bg-black/5"
             >
                 {messages.map((msg) => (
                     <div
                         key={msg.id}
                         className={cn(
-                            "max-w-[80%] p-3 rounded-2xl text-sm transition-all animate-in fade-in slide-in-from-bottom-2",
+                            "max-w-[80%] p-4 rounded-3xl text-sm transition-all animate-in fade-in slide-in-from-bottom-2",
                             msg.sender_id === userId
-                                ? "bg-rose-500 text-white ml-auto rounded-tr-none shadow-md"
-                                : "bg-white text-zinc-900 mr-auto rounded-tl-none border border-zinc-100 shadow-sm"
+                                ? "bg-accent text-white ml-auto rounded-tr-none shadow-lg shadow-accent/20"
+                                : "bg-theme-secondary text-theme mr-auto rounded-tl-none border border-theme-subtle shadow-md"
                         )}
                     >
-                        {msg.content}
+                        {msg.media_url && msg.media_type === 'image' && (
+                            <img src={msg.media_url} alt="Shared image" className="max-w-full rounded-xl mb-2" />
+                        )}
+                        {msg.media_url && msg.media_type === 'video' && (
+                            <video src={msg.media_url} controls className="max-w-full rounded-xl mb-2" />
+                        )}
+                        {msg.media_url && msg.media_type === 'audio' && (
+                            <audio src={msg.media_url} controls className="w-full mb-2" />
+                        )}
+                        {msg.content && <span>{msg.content}</span>}
                     </div>
                 ))}
                 {isRecipientTyping && (
-                    <div className="bg-white border border-zinc-100 shadow-sm p-3 rounded-2xl rounded-tl-none mr-auto w-16 flex justify-center gap-1">
-                        <div className="h-1.5 w-1.5 bg-zinc-400 rounded-full animate-bounce" />
-                        <div className="h-1.5 w-1.5 bg-zinc-400 rounded-full animate-bounce [animation-delay:0.2s]" />
-                        <div className="h-1.5 w-1.5 bg-zinc-400 rounded-full animate-bounce [animation-delay:0.4s]" />
+                    <div className="bg-theme-secondary border border-theme-subtle shadow-md p-3 rounded-2xl rounded-tl-none mr-auto w-16 flex justify-center gap-1">
+                        <div className="h-1.5 w-1.5 bg-accent rounded-full animate-bounce" />
+                        <div className="h-1.5 w-1.5 bg-accent rounded-full animate-bounce [animation-delay:0.2s]" />
+                        <div className="h-1.5 w-1.5 bg-accent rounded-full animate-bounce [animation-delay:0.4s]" />
                     </div>
                 )}
             </div>
 
             {/* Input */}
-            <form onSubmit={handleSend} className="p-4 border-t border-zinc-100 flex gap-2">
+            <form onSubmit={handleSend} className="p-4 border-t border-theme-subtle flex gap-2 items-center bg-black/10">
+                <input
+                    type="file"
+                    ref={fileInputRef}
+                    accept="image/*,video/*,audio/*"
+                    className="hidden"
+                    onChange={handleMediaUpload}
+                    disabled={isUploadingMedia}
+                />
+                <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={isUploadingMedia}
+                    className="p-2 text-theme-muted hover:text-accent transition-colors disabled:opacity-50"
+                    title="Attach media"
+                >
+                    {isUploadingMedia ? (
+                        <div className="w-5 h-5 border-2 border-accent border-t-transparent rounded-full animate-spin" />
+                    ) : (
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
+                        </svg>
+                    )}
+                </button>
                 <input
                     value={newMessage}
                     onChange={(e) => handleInputChange(e.target.value)}
                     placeholder="Type a message..."
-                    className="flex-1 h-12 px-4 rounded-full bg-zinc-100 border-none focus:ring-2 focus:ring-rose-500 outline-none"
+                    className="flex-1 h-12 px-6 rounded-full bg-theme-secondary border border-theme-subtle focus:ring-2 focus:ring-accent outline-none text-theme placeholder:text-theme-muted/50"
                 />
-                <Button size="icon" type="submit">
+                <Button size="icon" type="submit" className="rounded-full h-12 w-12 shadow-lg shadow-accent/20">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
                     </svg>

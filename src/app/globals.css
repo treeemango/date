@@ -13,6 +13,7 @@
   --foreground-secondary: #e0a0a0;
   --foreground-label: #f0c0c0;
   --accent: #ff1744;
+  --accent-gold: #FFCC00;
   --accent-hover: #d50032;
   --accent-muted: #990022;
   --border: #6b1a1a;
@@ -50,6 +51,7 @@
   --color-foreground: var(--foreground);
   --color-foreground-muted: var(--foreground-muted);
   --color-accent: var(--accent);
+  --color-gold: var(--accent-gold);
   --color-border: var(--border);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
@@ -103,8 +105,20 @@ body {
   background-color: var(--accent-hover);
 }
 
+.gold-bg {
+  background-color: var(--accent-gold);
+}
+
+.gold-bg:hover {
+  filter: brightness(1.1);
+}
+
 .accent-text {
   color: var(--accent);
+}
+
+.gold-text {
+  color: var(--accent-gold);
 }
 
 .text-theme-label {
@@ -143,4 +157,12 @@ body {
 
 .animate-shimmer {
   animation: shimmer 1.5s ease-in-out infinite;
+}
+
+/* Hide Next.js Development Overlay */
+#nextjs-portal,
+[id^="nextjs"],
+.__next-build-watcher,
+.__next-prerender-indicator {
+  display: none !important;
 }

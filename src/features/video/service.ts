@@ -1,5 +1,7 @@
-import { supabase } from "@/lib/supabase";
+import { createClient } from "@/lib/supabase/client";
 import { VideoCall, SignalingMessage } from "./types";
+
+const getSupabase = () => createClient();
 
 const ICE_SERVERS: RTCConfiguration = {
     iceServers: [
@@ -21,6 +23,7 @@ export const videoService = {
      * Initiate a video call to a matched user
      */
     async initiateCall(matchId: string, callerId: string, calleeId: string): Promise<VideoCall> {
+        const supabase = getSupabase();
         const { data, error } = await supabase
             .from('video_calls')
             .insert({
@@ -40,6 +43,7 @@ export const videoService = {
      * Answer an incoming call
      */
     async answerCall(callId: string): Promise<VideoCall> {
+        const supabase = getSupabase();
         const { data, error } = await supabase
             .from('video_calls')
             .update({
@@ -58,6 +62,7 @@ export const videoService = {
      * Decline an incoming call
      */
     async declineCall(callId: string): Promise<void> {
+        const supabase = getSupabase();
         const { error } = await supabase
             .from('video_calls')
             .update({
@@ -73,6 +78,7 @@ export const videoService = {
      * End an active call
      */
     async endCall(callId: string): Promise<void> {
+        const supabase = getSupabase();
         const { error } = await supabase
             .from('video_calls')
             .update({
@@ -88,6 +94,7 @@ export const videoService = {
      * Get active/ringing call for a user
      */
     async getActiveCall(userId: string): Promise<VideoCall | null> {
+        const supabase = getSupabase();
         const { data, error } = await supabase
             .from('video_calls')
             .select('*')
@@ -105,6 +112,7 @@ export const videoService = {
      * Subscribe to incoming call notifications
      */
     subscribeToIncomingCalls(userId: string, onIncomingCall: (call: VideoCall) => void) {
+        const supabase = getSupabase();
         return supabase
             .channel(`incoming-calls:${userId}`)
             .on(
@@ -126,6 +134,7 @@ export const videoService = {
      * Subscribe to call status updates
      */
     subscribeToCallUpdates(callId: string, onUpdate: (call: VideoCall) => void) {
+        const supabase = getSupabase();
         return supabase
             .channel(`call-updates:${callId}`)
             .on(
@@ -147,6 +156,7 @@ export const videoService = {
      * Create signaling channel for WebRTC offer/answer/ICE exchange
      */
     createSignalingChannel(callId: string, userId: string, onSignal: (msg: SignalingMessage) => void) {
+        const supabase = getSupabase();
         const channel = supabase.channel(`signaling:${callId}`, {
             config: { broadcast: { self: false } },
         });
@@ -166,7 +176,7 @@ export const videoService = {
     /**
      * Send WebRTC signaling message (offer, answer, or ICE candidate)
      */
-    async sendSignal(channel: ReturnType<typeof supabase.channel>, signal: SignalingMessage) {
+    async sendSignal(channel: any, signal: SignalingMessage) {
         await channel.send({
             type: 'broadcast',
             event: 'signal',

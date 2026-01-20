@@ -25,7 +25,18 @@ $files = @(
     "sql/11_migrate_photos.sql",
     "sql/12_finalize_media.sql",
     "sql/13_media_quality.sql",
-    "sql/14_media_jobs.sql"
+    "sql/14_media_jobs.sql",
+    "sql/15_media_transcode_enforce.sql",
+    "sql/16_rbac_support.sql",
+    "sql/17_storage_policies.sql",
+    "sql/18_auto_create_profile.sql",
+    "sql/19_fix_media_rls.sql",
+    "sql/20_stories.sql",
+    "sql/21_story_replies.sql",
+    "sql/22_notifications.sql",
+    "sql/23_matches_rls.sql",
+    "sql/23_message_media.sql",
+    "sql/24_enable_realtime.sql"
 )
 
 function Run-Command($exe, $args) {

@@ -2,6 +2,10 @@
 
 import Link from "next/link";
 import { Profile } from "@/features/profile/types";
+import { createClient } from "@/lib/supabase/client";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { getAvatarUrl } from "@/lib/utils";
 
 interface ProfileOverlayProps {
     isOpen: boolean;
@@ -10,10 +14,28 @@ interface ProfileOverlayProps {
 }
 
 export function ProfileOverlay({ isOpen, onClose, profile }: ProfileOverlayProps) {
+    const supabase = createClient();
+    const router = useRouter();
+    const [isSigningOut, setIsSigningOut] = useState(false);
+
     if (!isOpen) return null;
 
-    const avatarUrl = profile?.photos?.[0] || "https://images.unsplash.com/photo-1544005313-94ddf0286df2";
+    const handleSignOut = async () => {
+        setIsSigningOut(true);
+        try {
+            await supabase.auth.signOut();
+            onClose();
+            router.push("/sign-in");
+            router.refresh();
+        } catch (error) {
+            console.error("Error signing out:", error);
+        } finally {
+            setIsSigningOut(false);
+        }
+    };
+
     const displayName = profile?.first_name || "User";
+    const avatarUrl = profile?.photos?.[0] || getAvatarUrl(displayName);
     const displayId = profile?.user_id?.split("-")[0] || "112739949531";
 
     return (
@@ -84,8 +106,12 @@ export function ProfileOverlay({ isOpen, onClose, profile }: ProfileOverlayProps
                         <button className="block w-full text-xs font-bold text-gray-300 uppercase tracking-widest hover:text-gray-500 transition-colors underline decoration-dotted underline-offset-4">
                             Terms & Privacy
                         </button>
-                        <button className="block w-full mt-4 text-xs font-bold text-gray-400 uppercase tracking-widest hover:text-rose-500 transition-colors">
-                            Sign out
+                        <button
+                            onClick={handleSignOut}
+                            disabled={isSigningOut}
+                            className="block w-full mt-4 text-xs font-bold text-gray-400 uppercase tracking-widest hover:text-rose-500 transition-colors disabled:opacity-50"
+                        >
+                            {isSigningOut ? "Signing out..." : "Sign out"}
                         </button>
                     </div>
                 </div>

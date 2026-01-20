@@ -1,10 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import { DatingHeader } from "@/features/matching/components/DatingHeader";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { Spinner } from "@/components/ui/Spinner";
 
 const networks = [
     { name: "SouthAfricanCupid", label: "Meet South African Singles", image: "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61" },
@@ -35,23 +33,14 @@ const networks = [
 ];
 
 export default function NetworkPage() {
-    const [isLoading, setIsLoading] = useState(true);
-
-    useEffect(() => {
-        const timer = setTimeout(() => setIsLoading(false), 1500);
-        return () => clearTimeout(timer);
-    }, []);
+    // No artificial delay - show content immediately since data is static
+    const isLoading = false;
 
     return (
         <div className="min-h-screen bg-theme flex flex-col">
             <DatingHeader />
 
             <main className="flex-1 max-w-[1200px] mx-auto p-8 text-center relative">
-                {isLoading && (
-                    <div className="absolute inset-x-0 top-0 bottom-0 z-50 flex items-center justify-center bg-theme-secondary/20 backdrop-blur-[1px] pointer-events-none">
-                        <Spinner size="lg" className="text-accent" />
-                    </div>
-                )}
 
                 <h1 className="text-2xl font-bold text-theme mb-2">Meet Millions More Single Men!</h1>
                 <p className="text-theme-muted text-sm font-semibold mb-12">Try another of our great services within the Dating Network</p>

@@ -137,7 +137,7 @@ export default function UsersPage() {
                         className="fixed inset-0 bg-black/60 z-50"
                         onClick={() => setSelectedUser(null)}
                     />
-                    <div className="fixed inset-y-0 right-0 w-[480px] bg-gray-900 border-l border-gray-800 z-50 overflow-y-auto">
+                    <div className="fixed inset-y-0 right-0 w-120 bg-gray-900 border-l border-gray-800 z-50 overflow-y-auto">
                         <div className="p-6">
                             <div className="flex items-center justify-between mb-6">
                                 <h2 className="text-xl font-bold text-white">User Details</h2>

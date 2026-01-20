@@ -1,32 +1,25 @@
-# Enterprise Security: Clerk + Supabase RLS Integration
+# Enterprise Security: Supabase Auth + RLS Integration
 
-To properly secure your database, you must configure Supabase to trust Clerk's authentication tokens.
+To properly secure your database, you must configure Row Level Security (RLS) policies that verify user identity and roles.
 
-### Step 1: Create JWT Template in Clerk
-1. Go to **Clerk Dashboard** > **JWT Templates**.
-2. Create a new template named `supabase`.
-3. In the "Claims" box, ensure it contains:
-   ```json
-   {
-     "aud": "authenticated",
-     "role": "authenticated"
-   }
-   ```
-4. Save the template.
+### Step 1: Authentication
+The app uses **Supabase Auth** for session management. 
+- Ensure `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are correct in `.env.local`.
+- Use `supabase.auth.getUser()` in API routes and Server Actions for secure identity verification.
 
-### Step 2: Configure Supabase
-1. Go to **Supabase Dashboard** > **Settings** > **API**.
-2. In the **JWT Settings** section, add your Clerk **JWKS URL**.
-   - It usually looks like: `https://clerk.your-domain.com/.well-known/jwks.json`
-
-### Step 3: Updated RLS Policy
-Now we can use the `sub` (User ID) from the JWT in our policies.
+### Step 2: Row Level Security (RLS)
+Every table must have RLS enabled. Use the `auth.uid()` function to scope data to the authenticated user.
 
 ```sql
--- Allow users to update only their own profile
+-- Example: Allow users to update only their own profile
 create policy "Users can update own profile"
   on profiles for update
-  using ( user_id = (select current_setting('request.jwt.claim.sub', true)) );
+  using ( user_id = auth.uid() );
 ```
 
-I have updated `src/lib/schema.sql` with these enterprise-grade policies.
+### Step 3: Role-Based Access Control (RBAC)
+The `profiles` table includes a `role` column (`user` or `admin`). 
+Admin routes are protected via Next.js Middleware (`src/lib/supabase/middleware.ts`) which verifies the user's role before allowing access to `/admin`.
+
+### Step 4: Environment Variables
+Never expose service role keys on the client. Always use the `anon` key for client-side operations and enforce security in the database.

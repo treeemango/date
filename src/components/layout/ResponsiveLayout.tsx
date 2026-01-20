@@ -17,7 +17,22 @@ export function ResponsiveLayout({ desktop, mobile }: ResponsiveLayoutProps) {
         setMounted(true);
     }, []);
 
-    if (!mounted) return null;
+    // Show a lightweight skeleton during hydration instead of blank
+    if (!mounted) {
+        return (
+            <div className="min-h-screen bg-theme-secondary animate-pulse">
+                <div className="h-16 bg-theme-card/50" />
+                <div className="p-4 space-y-4">
+                    <div className="h-32 bg-theme-card/30 rounded-xl" />
+                    <div className="grid grid-cols-2 gap-3">
+                        {[1, 2, 3, 4].map(i => (
+                            <div key={i} className="aspect-[4/5] bg-theme-card/30 rounded-xl" />
+                        ))}
+                    </div>
+                </div>
+            </div>
+        );
+    }
 
     return isMobile ? <>{mobile}</> : <>{desktop}</>;
 }

@@ -1,15 +1,20 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import dynamic from "next/dynamic";
 import { profileService } from "@/features/profile/service";
 import { Profile } from "@/features/profile/types";
-import { MobileHeader } from "../components/MobileHeader";
-import { DatingStories } from "@/features/matching/components/DatingStories";
-import { MobileGrid } from "../components/MobileGrid";
-import { VideoInviteOverlay } from "@/features/matching/components/VideoInviteOverlay";
 import { useRandomVideoInvite } from "@/features/video/hooks/useRandomVideoInvite";
-import { ChatRequestsModal, CreditPaywallModal, AccountProfileModal } from "../components/MobileModals";
 import { Spinner } from "@/components/ui/Spinner";
+
+// Dynamic imports for heavy components - these won't block initial page load
+const MobileHeader = dynamic(() => import("../components/MobileHeader").then(m => ({ default: m.MobileHeader })));
+const DatingStories = dynamic(() => import("@/features/matching/components/DatingStories").then(m => ({ default: m.DatingStories })));
+const MobileGrid = dynamic(() => import("../components/MobileGrid").then(m => ({ default: m.MobileGrid })));
+const VideoInviteOverlay = dynamic(() => import("@/features/matching/components/VideoInviteOverlay").then(m => ({ default: m.VideoInviteOverlay })));
+const ChatRequestsModal = dynamic(() => import("../components/MobileModals").then(m => ({ default: m.ChatRequestsModal })));
+const CreditPaywallModal = dynamic(() => import("../components/MobileModals").then(m => ({ default: m.CreditPaywallModal })));
+const AccountProfileModal = dynamic(() => import("../components/MobileModals").then(m => ({ default: m.AccountProfileModal })));
 
 export function MobileDiscovery() {
     const [isRequestsOpen, setIsRequestsOpen] = useState(false);

@@ -41,13 +41,13 @@ export default function SignUpPage() {
 
     if (success) {
         return (
-            <main className="min-h-screen flex items-center justify-center bg-zinc-50 p-6">
-                <div className="w-full max-w-md text-center space-y-4 bg-white p-8 rounded-3xl shadow-sm border border-zinc-100">
-                    <div className="h-16 w-16 mx-auto bg-green-100 rounded-full flex items-center justify-center text-green-600 text-2xl">
+            <main className="min-h-screen flex items-center justify-center bg-theme p-6">
+                <div className="w-full max-w-md text-center space-y-4 bg-theme-card p-8 rounded-3xl shadow-sm border border-theme">
+                    <div className="h-16 w-16 mx-auto bg-emerald-500/20 rounded-full flex items-center justify-center text-emerald-400 text-2xl">
                         ✓
                     </div>
-                    <h2 className="text-xl font-bold text-zinc-900">Check your email</h2>
-                    <p className="text-zinc-500">
+                    <h2 className="text-xl font-bold text-theme">Check your email</h2>
+                    <p className="text-theme-muted">
                         We've sent you a confirmation link. Click it to activate your account.
                     </p>
                 </div>
@@ -56,16 +56,16 @@ export default function SignUpPage() {
     }
 
     return (
-        <main className="min-h-screen flex items-center justify-center bg-zinc-50 p-6">
+        <main className="min-h-screen flex items-center justify-center bg-theme p-6">
             <div className="w-full max-w-md space-y-8">
                 <div className="text-center space-y-2">
-                    <h1 className="text-3xl font-extrabold text-zinc-900">Create Account</h1>
-                    <p className="text-zinc-500">Join thousands finding love today</p>
+                    <h1 className="text-3xl font-extrabold text-theme">Create Account</h1>
+                    <p className="text-theme-muted">Join thousands finding love today</p>
                 </div>
 
-                <form onSubmit={handleSignUp} className="bg-white p-8 rounded-3xl shadow-sm border border-zinc-100 space-y-6">
+                <form onSubmit={handleSignUp} className="bg-theme-card p-8 rounded-3xl shadow-sm border border-theme space-y-6">
                     {error && (
-                        <div className="p-3 bg-rose-50 border border-rose-200 text-rose-600 text-sm rounded-xl">
+                        <div className="p-3 bg-[var(--accent-muted)] border border-[var(--accent)] text-[var(--accent)] text-sm rounded-xl">
                             {error}
                         </div>
                     )}
@@ -93,10 +93,10 @@ export default function SignUpPage() {
 
                 <div className="relative">
                     <div className="absolute inset-0 flex items-center">
-                        <span className="w-full border-t border-zinc-200" />
+                        <span className="w-full border-t border-theme" />
                     </div>
                     <div className="relative flex justify-center text-xs uppercase">
-                        <span className="bg-zinc-50 px-2 text-zinc-500">Or continue with</span>
+                        <span className="bg-theme px-2 text-theme-muted">Or continue with</span>
                     </div>
                 </div>
 
@@ -121,9 +121,9 @@ export default function SignUpPage() {
                     Continue with Google
                 </Button>
 
-                <p className="text-center text-sm text-zinc-500">
+                <p className="text-center text-sm text-theme-muted">
                     Already have an account?{" "}
-                    <Link href="/sign-in" className="text-rose-500 font-semibold hover:underline">
+                    <Link href="/sign-in" className="accent-text font-semibold hover:underline">
                         Sign In
                     </Link>
                 </p>

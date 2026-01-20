@@ -7,6 +7,8 @@ import { profileService } from "@/features/profile/service";
 import { Profile } from "@/features/profile/types";
 import { Skeleton } from "@/components/ui/Skeleton";
 import Link from "next/link";
+import { getAvatarUrl } from "@/lib/utils";
+import { useRouter } from "next/navigation";
 
 interface MobileModalProps {
     isOpen: boolean;
@@ -90,7 +92,7 @@ export const ChatRequestsModal = ({ isOpen, onClose }: { isOpen: boolean; onClos
                     profiles.map((profile) => (
                         <div key={profile.user_id} className="flex items-center gap-4 bg-white p-4 rounded-2xl shadow-sm border border-gray-100 group">
                             <div className="relative">
-                                <img src={profile.photos?.[0] || "/placeholder-avatar.png"} alt={profile.first_name} className="w-14 h-14 rounded-2xl object-cover" />
+                                <img src={profile.photos?.[0] || getAvatarUrl(profile.first_name)} alt={profile.first_name} className="w-14 h-14 rounded-2xl object-cover" />
                                 <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-emerald-500 border-2 border-white rounded-full" />
                             </div>
                             <div className="flex-1 min-w-0">
@@ -153,6 +155,7 @@ export const CreditPaywallModal = ({ isOpen, onClose }: { isOpen: boolean; onClo
 
 export const AccountProfileModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) => {
     const supabase = createClient();
+    const router = useRouter();
     const [profile, setProfile] = useState<Profile | null>(null);
     const [isLoading, setIsLoading] = useState(true);
 
@@ -174,8 +177,15 @@ export const AccountProfileModal = ({ isOpen, onClose }: { isOpen: boolean; onCl
         loadProfile();
     }, [isOpen, supabase.auth]);
 
+    const handleSignOut = async () => {
+        await supabase.auth.signOut();
+        onClose();
+        router.push("/sign-in");
+        router.refresh();
+    };
+
     const name = profile?.first_name || "User";
-    const image = profile?.photos?.[0] || "/assets/default_avatar.png";
+    const image = profile?.photos?.[0] || getAvatarUrl(name);
 
     return (
         <AnimatePresence>
@@ -239,7 +249,7 @@ export const AccountProfileModal = ({ isOpen, onClose }: { isOpen: boolean; onCl
                                     { label: "Help Center", icon: null, color: "text-gray-400" },
                                     { label: "Promotional Code", icon: null, color: "text-gray-400" },
                                     { label: "Terms & Privacy", icon: null, color: "text-gray-400 underline decoration-dotted" },
-                                    { label: "Sign out", icon: null, color: "text-gray-400" },
+                                    { label: "Sign out", icon: null, color: "text-rose-500", onClick: handleSignOut },
                                 ] as any[]).map((item, idx) => (
                                     item.href ? (
                                         <Link
@@ -252,7 +262,11 @@ export const AccountProfileModal = ({ isOpen, onClose }: { isOpen: boolean; onCl
                                             {item.label}
                                         </Link>
                                     ) : (
-                                        <button key={idx} className={`w-full text-center py-3 text-sm font-bold ${item.color || "text-gray-700"} hover:bg-gray-50 rounded-xl transition-colors flex items-center justify-center gap-2`}>
+                                        <button
+                                            key={idx}
+                                            onClick={item.onClick}
+                                            className={`w-full text-center py-3 text-sm font-bold ${item.color || "text-gray-700"} hover:bg-gray-50 rounded-xl transition-colors flex items-center justify-center gap-2`}
+                                        >
                                             {item.icon && <span>{item.icon}</span>}
                                             {item.label}
                                         </button>

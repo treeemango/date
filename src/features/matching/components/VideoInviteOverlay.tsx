@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useState, useEffect } from "react";
 import { Profile } from "@/features/profile/types";
 import { profileService } from "@/features/profile/service";
+import { getAvatarUrl } from "@/lib/utils";
 
 interface VideoInviteOverlayProps {
     profile: Profile | null;
@@ -15,7 +17,15 @@ export function VideoInviteOverlay({ profile, isVisible, onDismiss }: VideoInvit
 
     const name = profile.first_name || "User";
     const age = profile.birth_date ? profileService.calculateAge(profile.birth_date) : 25;
-    const image = profile.photos?.[0] || "/placeholder-avatar.png";
+    // Use getAvatarUrl as fallback since placeholder-avatar.png might be missing
+    const defaultImage = getAvatarUrl(name);
+    const image = profile.photos?.[0] || defaultImage;
+
+    const [imgSrc, setImgSrc] = useState(image);
+
+    useEffect(() => {
+        setImgSrc(image);
+    }, [image]);
 
     return (
         <div className="fixed bottom-20 right-4 lg:bottom-8 lg:right-80 z-40 w-72 md:w-80 animate-in slide-in-from-right-8 duration-500">
@@ -23,9 +33,10 @@ export function VideoInviteOverlay({ profile, isVisible, onDismiss }: VideoInvit
                 {/* Video Preview */}
                 <div className="relative aspect-video bg-gray-900 group">
                     <img
-                        src={image}
+                        src={imgSrc}
                         alt="Video Preview"
                         className="w-full h-full object-cover opacity-90 transition-transform duration-700 group-hover:scale-105"
+                        onError={() => setImgSrc(defaultImage)}
                     />
 
                     {/* Pulsing LIVE indicator */}
@@ -52,7 +63,14 @@ export function VideoInviteOverlay({ profile, isVisible, onDismiss }: VideoInvit
                 <div className="bg-[#0e7490] p-3 text-white">
                     <div className="flex items-center gap-3">
                         <div className="relative w-10 h-10 rounded-lg overflow-hidden border border-white/20 flex-shrink-0">
-                            <img src={image} alt={name} className="w-full h-full object-cover" />
+                            <img
+                                src={imgSrc}
+                                alt={name}
+                                className="w-full h-full object-cover"
+                                onError={(e) => {
+                                    (e.target as HTMLImageElement).src = defaultImage;
+                                }}
+                            />
                         </div>
                         <div className="flex-1 min-w-0">
                             <p className="font-bold text-sm truncate">{name}, {age}</p>

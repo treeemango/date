@@ -28,9 +28,8 @@ export function MoodSelector({ variant = "sidebar" }: { variant?: "sidebar" | "m
     const [currentMood, setCurrentMood] = useState<Mood | null>(null);
     const [isLoading, setIsLoading] = useState(false);
     const [isOpen, setIsOpen] = useState(false);
-    const supabase = createClient();
-
     useEffect(() => {
+        const supabase = createClient();
         const fetchMood = async () => {
             const { data: { user } } = await supabase.auth.getUser();
             if (user) {
@@ -41,11 +40,12 @@ export function MoodSelector({ variant = "sidebar" }: { variant?: "sidebar" | "m
             }
         };
         fetchMood();
-    }, [supabase]);
+    }, []);
 
     const handleMoodChange = async (mood: Mood) => {
         setIsLoading(true);
         try {
+            const supabase = createClient();
             const { data: { user } } = await supabase.auth.getUser();
             if (user) {
                 await supabase

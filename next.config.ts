@@ -9,11 +9,11 @@ const withPWA = withPWAInit({
 const nextConfig = {
   turbopack: {},
   eslint: {
-    ignoreDuringBuilds: true
+    ignoreDuringBuilds: true,
   },
   typescript: {
-    ignoreBuildErrors: true
-  }
+    ignoreBuildErrors: true,
+  },
 } as any;
 
 export default withPWA(nextConfig);

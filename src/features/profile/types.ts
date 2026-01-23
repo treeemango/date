@@ -1,5 +1,5 @@
 export type Gender = 'male' | 'female' | 'non-binary' | 'other';
-export type Mood = 'spicy' | 'flirty' | 'naughty' | 'sleepy' | 'wild' | 'mild';
+export type Mood = 'spicy' | 'flirty' | 'naughty' | 'sleepy' | 'wild' | 'mild' | 'serious' | 'pen_pal' | 'romantic';
 
 export interface Profile {
     user_id: string;

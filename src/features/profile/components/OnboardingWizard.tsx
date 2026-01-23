@@ -14,7 +14,6 @@ import { User } from "@supabase/supabase-js";
 export function OnboardingWizard() {
     const [user, setUser] = useState<User | null>(null);
     const router = useRouter();
-    const supabase = createClient();
     const { location, getLocation, loading: locationLoading } = useLocation();
     const [step, setStep] = useState(1);
     const [formData, setFormData] = useState({
@@ -32,10 +31,11 @@ export function OnboardingWizard() {
     const [loading, setLoading] = useState(false);
 
     useEffect(() => {
+        const supabase = createClient();
         supabase.auth.getUser().then(({ data }) => {
             setUser(data.user);
         });
-    }, [supabase.auth]);
+    }, []);
 
     const handleNext = () => setStep((s) => s + 1);
     const handleBack = () => setStep((s) => s - 1);

@@ -28,7 +28,6 @@ interface MobileProfileProps {
 }
 
 export function MobileProfile({ profile: initialMock }: MobileProfileProps) {
-    const supabase = createClient();
     const [user, setUser] = useState<User | null>(null);
     const [profile, setProfile] = useState<Profile | null>(null);
     const [isLoading, setIsLoading] = useState(true);
@@ -37,6 +36,7 @@ export function MobileProfile({ profile: initialMock }: MobileProfileProps) {
     useEffect(() => {
         const loadProfile = async () => {
             try {
+                const supabase = createClient();
                 const { data: { user } } = await supabase.auth.getUser();
                 if (user) {
                     setUser(user);
@@ -50,7 +50,7 @@ export function MobileProfile({ profile: initialMock }: MobileProfileProps) {
             }
         };
         loadProfile();
-    }, [supabase.auth]);
+    }, []);
 
     // Edit modal states
     const [isBioModalOpen, setIsBioModalOpen] = useState(false);

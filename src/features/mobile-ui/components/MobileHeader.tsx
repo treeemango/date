@@ -22,9 +22,9 @@ export function MobileHeader({
 }: MobileHeaderProps) {
     const { theme, toggleTheme } = useTheme();
     const [profile, setProfile] = useState<Profile | null>(null);
-    const supabase = createClient();
 
     useEffect(() => {
+        const supabase = createClient();
         const fetchProfile = async () => {
             try {
                 const { data: { user } } = await supabase.auth.getUser();
@@ -37,7 +37,7 @@ export function MobileHeader({
             }
         };
         fetchProfile();
-    }, [supabase.auth]);
+    }, []);
 
     const avatarImage = profile?.photos?.[0] || getAvatarUrl(profile?.first_name);
 
@@ -76,6 +76,7 @@ export function MobileHeader({
                 ) : (
                     <button
                         onClick={async () => {
+                            const supabase = createClient();
                             await supabase.auth.signInWithOAuth({
                                 provider: 'google',
                                 options: { redirectTo: `${window.location.origin}/auth/callback` },

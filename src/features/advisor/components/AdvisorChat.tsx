@@ -185,7 +185,6 @@ interface AdvisorChatProps {
 }
 
 export const AdvisorChat = React.memo(function AdvisorChat({ isOpen, onClose, initialMessage }: AdvisorChatProps) {
-    const supabase = createClient();
     const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
     const [isVoiceMode, setIsVoiceMode] = useState(false);
     const [isRecording, setIsRecording] = useState(false);
@@ -271,6 +270,7 @@ export const AdvisorChat = React.memo(function AdvisorChat({ isOpen, onClose, in
         setIsLocalLoading(true);
 
         try {
+            const supabase = createClient();
             const { data: { user } } = await supabase.auth.getUser();
             let sessionId: string | null = null;
 
@@ -444,12 +444,13 @@ export const AdvisorChat = React.memo(function AdvisorChat({ isOpen, onClose, in
         } finally {
             setIsLocalLoading(false);
         }
-    }, [input, setInput, localMessages, supabase]);
+    }, [input, setInput, localMessages]);
 
     useEffect(() => {
         if (!isOpen) return;
+        const supabase = createClient();
         supabase.auth.getUser().then(({ data: { user } }) => setIsAuthenticated(!!user));
-    }, [isOpen, supabase]);
+    }, [isOpen]);
 
     useEffect(() => {
         if (!isOpen) return;
@@ -481,6 +482,7 @@ export const AdvisorChat = React.memo(function AdvisorChat({ isOpen, onClose, in
         }
 
         try {
+            const supabase = createClient();
             const { data: { user } } = await supabase.auth.getUser();
             if (user) {
                 await supabase.rpc('archive_advisor_session', { user_uuid: user.id });
@@ -502,6 +504,7 @@ export const AdvisorChat = React.memo(function AdvisorChat({ isOpen, onClose, in
     // Handle Initial Message and History Fetching
     useEffect(() => {
         const fetchHistory = async () => {
+            const supabase = createClient();
             const { data: { user } } = await supabase.auth.getUser();
             if (!user) {
                 const stored = loadLocalMessages();
@@ -562,7 +565,7 @@ export const AdvisorChat = React.memo(function AdvisorChat({ isOpen, onClose, in
         if (isOpen && localMessages.length === 0) {
             fetchHistory();
         }
-    }, [isOpen, initialMessage, localMessages.length, sendPrompt, supabase]);
+    }, [isOpen, initialMessage, localMessages.length, sendPrompt]);
 
     // Voice Interaction Logic (WebSocket)
     const startVoiceMode = async () => {

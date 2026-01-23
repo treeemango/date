@@ -11,10 +11,10 @@ interface AdminHeaderProps {
 export function AdminHeader({ title }: AdminHeaderProps) {
     const [showNotifications, setShowNotifications] = useState(false);
     const [showProfile, setShowProfile] = useState(false);
-    const supabase = createClient();
     const router = useRouter();
 
     const handleSignOut = async () => {
+        const supabase = createClient();
         await supabase.auth.signOut();
         router.push("/sign-in");
         router.refresh();
@@ -104,7 +104,7 @@ export function AdminHeader({ title }: AdminHeaderProps) {
                                     Activity Log
                                 </button>
                                 <div className="border-t border-gray-700">
-                                    <button 
+                                    <button
                                         onClick={handleSignOut}
                                         className="w-full p-3 text-left text-sm text-rose-400 hover:bg-gray-700 transition-colors"
                                     >

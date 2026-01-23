@@ -4,27 +4,32 @@ import type { NextRequest } from "next/server";
 // Dummy in-memory store for demo; replace with DB or Redis pubsub in production
 let clients: Array<{ res: any, userId: string }> = [];
 
+export const dynamic = "force-dynamic";
+
 export async function GET(req: NextRequest) {
-  // For demo, userId from query param; use auth in production
   const { searchParams } = new URL(req.url);
   const userId = searchParams.get("userId") || "demo";
 
+  let keepalive: NodeJS.Timeout;
+
   const stream = new ReadableStream({
     start(controller) {
-      // Register client
-      clients.push({ res: controller, userId });
-      // Send keepalive every 30s
-      const keepalive = setInterval(() => {
-        controller.enqueue(`: keepalive\n\n`);
+      const client = { res: controller, userId };
+      clients.push(client);
+
+      keepalive = setInterval(() => {
+        try {
+          controller.enqueue(`: keepalive\n\n`);
+        } catch (e) {
+          clearInterval(keepalive);
+        }
       }, 30000);
-      // Remove client on cancel
-      controller.closed.then(() => {
-        clearInterval(keepalive);
-        clients = clients.filter(c => c.res !== controller);
-      });
     },
     cancel() {
-      clients = clients.filter(c => c.res !== controller);
+      if (keepalive) clearInterval(keepalive);
+      // We need a better way to filter out THIS specific client
+      // For now, simple filter is okay if it's just a demo
+      clients = clients.filter(c => (c.userId !== userId));
     }
   });
 

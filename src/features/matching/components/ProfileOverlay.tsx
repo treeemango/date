@@ -14,7 +14,6 @@ interface ProfileOverlayProps {
 }
 
 export function ProfileOverlay({ isOpen, onClose, profile }: ProfileOverlayProps) {
-    const supabase = createClient();
     const router = useRouter();
     const [isSigningOut, setIsSigningOut] = useState(false);
 
@@ -23,6 +22,7 @@ export function ProfileOverlay({ isOpen, onClose, profile }: ProfileOverlayProps
     const handleSignOut = async () => {
         setIsSigningOut(true);
         try {
+            const supabase = createClient();
             await supabase.auth.signOut();
             onClose();
             router.push("/sign-in");

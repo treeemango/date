@@ -154,7 +154,6 @@ export const CreditPaywallModal = ({ isOpen, onClose }: { isOpen: boolean; onClo
 );
 
 export const AccountProfileModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) => {
-    const supabase = createClient();
     const router = useRouter();
     const [profile, setProfile] = useState<Profile | null>(null);
     const [isLoading, setIsLoading] = useState(true);
@@ -163,6 +162,7 @@ export const AccountProfileModal = ({ isOpen, onClose }: { isOpen: boolean; onCl
         if (!isOpen) return;
         const loadProfile = async () => {
             try {
+                const supabase = createClient();
                 const { data: { user } } = await supabase.auth.getUser();
                 if (user) {
                     const data = await profileService.getProfile(user.id);
@@ -175,9 +175,10 @@ export const AccountProfileModal = ({ isOpen, onClose }: { isOpen: boolean; onCl
             }
         };
         loadProfile();
-    }, [isOpen, supabase.auth]);
+    }, [isOpen]);
 
     const handleSignOut = async () => {
+        const supabase = createClient();
         await supabase.auth.signOut();
         onClose();
         router.push("/sign-in");

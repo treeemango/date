@@ -15,9 +15,9 @@ export function DatingHeader() {
     const [activeModal, setActiveModal] = useState<"flirty" | "search" | "profile" | null>(null);
     const { theme, toggleTheme } = useTheme();
     const [profile, setProfile] = useState<Profile | null>(null);
-    const supabase = createClient();
 
     useEffect(() => {
+        const supabase = createClient();
         const fetchProfile = async () => {
             try {
                 const { data: { user } } = await supabase.auth.getUser();
@@ -30,7 +30,7 @@ export function DatingHeader() {
             }
         };
         fetchProfile();
-    }, [supabase.auth]);
+    }, []);
 
     const displayName = profile?.first_name || "User";
     const avatarUrl = profile?.photos?.[0] || getAvatarUrl(displayName);
@@ -88,6 +88,7 @@ export function DatingHeader() {
                     <div className="flex items-center gap-4">
                         <button
                             onClick={async () => {
+                                const supabase = createClient();
                                 await supabase.auth.signOut();
                                 window.location.reload();
                             }}
@@ -106,6 +107,7 @@ export function DatingHeader() {
                     <div className="flex items-center gap-3">
                         <button
                             onClick={async () => {
+                                const supabase = createClient();
                                 await supabase.auth.signInWithOAuth({
                                     provider: 'google',
                                     options: { redirectTo: `${window.location.origin}/auth/callback` },
@@ -117,6 +119,7 @@ export function DatingHeader() {
                         </button>
                         <button
                             onClick={async () => {
+                                const supabase = createClient();
                                 await supabase.auth.signInWithOAuth({
                                     provider: 'google',
                                     options: { redirectTo: `${window.location.origin}/auth/callback` },

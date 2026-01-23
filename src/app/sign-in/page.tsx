@@ -43,7 +43,7 @@ export default function SignInPage() {
             if (!profile?.birth_date) {
                 router.push("/onboarding");
             } else {
-                router.push("/discovery");
+                router.push("/");
             }
         }
 

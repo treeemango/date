@@ -11,6 +11,8 @@
     "migrate:dry": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts\\run_migrations.ps1 -DryRun"
   },
   "dependencies": {
+    "@ai-sdk/react": "^3.0.50",
+    "@ai-sdk/xai": "^3.0.33",
     "@aws-sdk/client-s3": "^3.971.0",
     "@aws-sdk/s3-request-presigner": "^3.970.0",
     "@ducanh2912/next-pwa": "^10.2.9",
@@ -19,8 +21,10 @@
     "@supabase/supabase-js": "^2.90.1",
     "@upstash/ratelimit": "^2.0.8",
     "@upstash/redis": "^1.36.1",
+    "ai": "^6.0.48",
     "clsx": "^2.1.1",
-    "framer-motion": "^12.26.2",
+    "framer-motion": "^12.29.0",
+    "lucide-react": "^0.562.0",
     "next": "16.1.2",
     "react": "19.2.3",
     "react-dom": "19.2.3",

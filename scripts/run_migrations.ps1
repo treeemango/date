@@ -36,7 +36,8 @@ $files = @(
     "sql/22_notifications.sql",
     "sql/23_matches_rls.sql",
     "sql/23_message_media.sql",
-    "sql/24_enable_realtime.sql"
+    "sql/24_enable_realtime.sql",
+    "sql/25_advisor_chat.sql"
 )
 
 function Run-Command($exe, $args) {

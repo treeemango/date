@@ -100,7 +100,7 @@ export function MobileProfile({ profile: initialMock }: MobileProfileProps) {
                     {/* Header Actions */}
                     {!isLoading && (
                         <div className="absolute top-4 inset-x-4 flex justify-between items-start">
-                            <Link href="/discovery" className="bg-black/40 p-2 rounded-lg text-white backdrop-blur-sm shadow-lg border border-white/10 active:scale-90 transition-transform">
+                            <Link href="/" className="bg-black/40 p-2 rounded-lg text-white backdrop-blur-sm shadow-lg border border-white/10 active:scale-90 transition-transform">
                                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" /></svg>
                             </Link>
                             <button className="bg-black/40 p-2 rounded-lg text-white backdrop-blur-sm shadow-lg border border-white/10 active:scale-90 transition-transform">

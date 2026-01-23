@@ -11,7 +11,8 @@ create table if not exists profiles (
   interested_in text[] default '{"male", "female"}',
   min_age int default 18,
   max_age int default 100,
-  max_distance_km int default 50
+  max_distance_km int default 50,
+  personalization_data jsonb default '{}'::jsonb
 );
 
 create table if not exists likes (

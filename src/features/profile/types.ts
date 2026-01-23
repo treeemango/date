@@ -1,5 +1,5 @@
 export type Gender = 'male' | 'female' | 'non-binary' | 'other';
-export type Mood = 'serious' | 'pen_pal' | 'romantic' | 'flirty' | 'naughty';
+export type Mood = 'spicy' | 'flirty' | 'naughty' | 'sleepy' | 'wild' | 'mild';
 
 export interface Profile {
     user_id: string;
@@ -18,6 +18,12 @@ export interface Profile {
     min_age?: number;
     max_age?: number;
     mood?: Mood | null;
+    personalization_data?: {
+        dating_personality?: string;
+        ai_dynamic?: string;
+        spicy_level?: string;
+    } | null;
+    token_balance: number;
 }
 
 export interface ProfileUpdate extends Partial<Omit<Profile, 'user_id' | 'created_at'>> {

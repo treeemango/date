@@ -217,9 +217,13 @@ export function MobileChat({ profile, matchId, userId }: MobileChatProps) {
             {/* Chat Content with Themed Background */}
             <div className="flex-1 relative bg-theme-secondary overflow-hidden">
                 <div className="absolute inset-0 opacity-20 pointer-events-none">
-                    {/* Placeholder for Balloon Pattern */}
-                    <div className="w-full h-full bg-[url('https://vsnpxjndidovwpslshmr.supabase.co/storage/v1/object/public/assets/balloons-bg.jpg')] bg-cover bg-center" />
+                    {/* Hero Background */}
+                    <div
+                        className="w-full h-full bg-cover bg-center"
+                        style={{ backgroundImage: "url('/images/hero_3.jpg')" }}
+                    />
                 </div>
+                <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/60 pointer-events-none" />
 
                 {/* Scrollable Messages Area */}
                 <div

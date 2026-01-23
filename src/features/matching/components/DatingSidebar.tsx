@@ -1,9 +1,11 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { Flame } from "lucide-react";
 import { profileService } from "@/features/profile/service";
 import { Profile } from "@/features/profile/types";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { getAvatarUrl } from "@/lib/utils";
+import { MoodSelector } from "@/features/profile/components/MoodSelector";
 
 export function DatingSidebar() {
     const [profiles, setProfiles] = useState<Profile[]>([]);
@@ -29,6 +31,33 @@ export function DatingSidebar() {
 
     return (
         <aside className="hidden lg:flex flex-col w-72 h-full border-l border-theme bg-theme-card p-4 space-y-8 overflow-y-auto no-scrollbar">
+            {/* Adult Advisor */}
+            <div className="space-y-4">
+                <div className="flex justify-between items-center text-sm font-semibold text-theme uppercase tracking-tight">
+                    <span>Adult Advisor</span>
+                    <span className="flex items-center gap-1 text-[10px] text-rose-500 font-black animate-pulse">
+                        LIVE 😈
+                    </span>
+                </div>
+                <button
+                    onClick={() => window.dispatchEvent(new CustomEvent('open-advisor'))}
+                    className="w-full flex gap-3 items-center group cursor-pointer bg-gradient-to-br from-rose-500/10 to-rose-600/5 p-3 rounded-xl transition-all border border-rose-500/20 hover:border-rose-500/50 hover:bg-rose-500/20"
+                >
+                    <div className="relative w-12 h-12 rounded-xl bg-gradient-to-br from-rose-500 to-rose-700 flex items-center justify-center flex-shrink-0 shadow-lg shadow-rose-500/20">
+                        <Flame className="w-6 h-6 text-white" />
+                    </div>
+                    <div className="flex-1 text-left min-w-0">
+                        <div className="flex items-center gap-1">
+                            <span className="text-sm font-bold text-theme truncate">Uncensored Advisor</span>
+                        </div>
+                        <p className="text-[10px] text-rose-500 font-medium truncate">Ask me anything adult...</p>
+                    </div>
+                </button>
+            </div>
+
+            {/* Current Mood */}
+            <MoodSelector />
+
             {/* My Contacts */}
             <div className="space-y-4">
                 <div className="flex justify-between items-center text-sm font-semibold text-theme uppercase tracking-tight">

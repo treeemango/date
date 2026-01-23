@@ -39,7 +39,7 @@ export async function updateSession(request: NextRequest) {
         request.nextUrl.pathname.startsWith('/sign-up');
     const isAdminRoute = request.nextUrl.pathname.startsWith('/admin');
     const isProtectedRoute = isAdminRoute ||
-        request.nextUrl.pathname.startsWith('/discovery') ||
+        // request.nextUrl.pathname.startsWith('/discovery') || // Allow anonymous discovery
         request.nextUrl.pathname.startsWith('/messages') ||
         request.nextUrl.pathname.startsWith('/settings') ||
         request.nextUrl.pathname.startsWith('/onboarding');
@@ -60,7 +60,7 @@ export async function updateSession(request: NextRequest) {
 
         if (isAdminRoute && profile?.role !== 'admin') {
             const url = request.nextUrl.clone();
-            url.pathname = '/discovery';
+            url.pathname = '/';
             return NextResponse.redirect(url);
         }
 
@@ -69,14 +69,14 @@ export async function updateSession(request: NextRequest) {
             if (!profile?.birth_date) {
                 url.pathname = '/onboarding';
             } else {
-                url.pathname = '/discovery';
+                url.pathname = '/';
             }
             return NextResponse.redirect(url);
         }
 
         // Force onboarding if profile is incomplete (unless already on onboarding or specific public paths)
         if (!request.nextUrl.pathname.startsWith('/onboarding') && !request.nextUrl.pathname.startsWith('/api')) {
-             if (!profile?.birth_date) {
+            if (!profile?.birth_date) {
                 const url = request.nextUrl.clone();
                 url.pathname = '/onboarding';
                 return NextResponse.redirect(url);

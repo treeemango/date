@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { NotificationsProvider } from "@/contexts/NotificationsContext";
 import NotificationToast from "@/components/ui/NotificationToast";
+import { AdvisorFAB } from "@/features/advisor/components/AdvisorFAB";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -16,13 +17,13 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Dating PWA | Find Your Perfect Match",
-  description: "Premium dating application with real-time features and location-based matching.",
+  title: "ChatCenter | Your AI Companion",
+  description: "Private, uncensored AI coaching and companionship. 24/7 availability.",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "Dating PWA",
+    title: "ChatCenter",
   },
   formatDetection: {
     telephone: false,
@@ -45,6 +46,7 @@ export default function RootLayout({
               {children}
             </div>
             <NotificationToast />
+            <AdvisorFAB />
           </NotificationsProvider>
         </ThemeProvider>
       </body>

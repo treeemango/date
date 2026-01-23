@@ -23,6 +23,11 @@ export function OnboardingWizard() {
         gender: "" as Gender,
         bio: "",
         photos: [] as string[],
+        personalization_data: {
+            dating_personality: "",
+            ai_dynamic: "",
+            spicy_level: "",
+        }
     });
     const [loading, setLoading] = useState(false);
 
@@ -48,8 +53,9 @@ export function OnboardingWizard() {
                 bio: formData.bio,
                 location: location ? { latitude: location.latitude, longitude: location.longitude } : null,
                 photos: formData.photos,
+                personalization_data: formData.personalization_data
             });
-            router.push("/discovery");
+            router.push("/");
         } catch (error) {
             console.error("Failed to save profile:", error);
         } finally {
@@ -64,11 +70,10 @@ export function OnboardingWizard() {
             <div className="space-y-2 text-center">
                 <h1 className="text-3xl font-bold tracking-tight text-theme">
                     {step === 1 && "The Basics"}
-                    {step === 2 && "Where are you?"}
-                    {step === 3 && "About You"}
+                    {step === 2 && "AI Personalization"}
                 </h1>
                 <p className="text-theme-muted">
-                    Step {step} of 3
+                    Step {step} of 2
                 </p>
             </div>
 
@@ -101,60 +106,89 @@ export function OnboardingWizard() {
                             ))}
                         </div>
                     </div>
-                    <Button className="w-full" size="lg" onClick={handleNext} disabled={!formData.firstName || !formData.birthDate || !formData.gender}>
+                    <Button
+                        className="w-full"
+                        size="lg"
+                        onClick={handleNext}
+                        disabled={!formData.firstName || !formData.birthDate || !formData.gender}
+                    >
                         Continue
                     </Button>
                 </div>
             )}
 
             {step === 2 && (
-                <div className="space-y-6 text-center">
-                    <div className="py-8 flex flex-col items-center space-y-4">
-                        <div className="h-20 w-20 bg-rose-100 rounded-full flex items-center justify-center text-rose-500 animate-pulse">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-10 h-10">
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
-                            </svg>
-                        </div>
-                        <p className="text-theme-secondary">We use your location to find matches nearby.</p>
-                        <Button
-                            variant="outline"
-                            onClick={getLocation}
-                            disabled={locationLoading}
-                            className={location ? "border-green-500 text-green-600" : ""}
-                        >
-                            {locationLoading ? "Detecting..." : location ? "Location Secured ✓" : "Enable Location"}
-                        </Button>
-                    </div>
-                    <div className="flex gap-4">
-                        <Button variant="ghost" className="w-full font-bold" onClick={handleBack}>Back</Button>
-                        <Button className="w-full" size="lg" onClick={handleNext}>Next</Button>
-                    </div>
-                </div>
-            )}
-
-            {step === 3 && (
                 <div className="space-y-6">
-                    <div className="space-y-2">
-                        <label className="text-sm font-medium text-theme-label ml-1">Your Photos</label>
-                        <PhotoUpload
-                            maxPhotos={6}
-                            onPhotosChange={(photos) => setFormData({ ...formData, photos })}
-                        />
+                    <div className="space-y-4">
+                        <label className="text-sm font-medium text-theme-label ml-1">Your Dating Personality</label>
+                        <div className="grid grid-cols-2 gap-2">
+                            {['Gentle', 'High Energy', 'Intellectual', 'Seductive', 'Mysterious'].map((p) => (
+                                <Button
+                                    key={p}
+                                    variant={formData.personalization_data.dating_personality === p ? 'primary' : 'outline'}
+                                    size="sm"
+                                    onClick={() => setFormData({
+                                        ...formData,
+                                        personalization_data: { ...formData.personalization_data, dating_personality: p }
+                                    })}
+                                >
+                                    {p}
+                                </Button>
+                            ))}
+                        </div>
                     </div>
-                    <div className="space-y-2">
-                        <label className="text-sm font-medium text-theme-label ml-1">Bio</label>
-                        <textarea
-                            className="w-full rounded-2xl border border-theme bg-theme-input text-theme p-4 focus:ring-2 focus:ring-[var(--accent)] outline-none transition-all h-32"
-                            placeholder="Tell us a bit about yourself..."
-                            value={formData.bio}
-                            onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
-                        />
+
+                    <div className="space-y-4">
+                        <label className="text-sm font-medium text-theme-label ml-1">How should AI treat you?</label>
+                        <div className="grid grid-cols-2 gap-2">
+                            {['Supportive Coach', 'Playful Tease', 'Bold Disciplinarian', 'Intellectual Peer'].map((d) => (
+                                <Button
+                                    key={d}
+                                    variant={formData.personalization_data.ai_dynamic === d ? 'primary' : 'outline'}
+                                    size="sm"
+                                    onClick={() => setFormData({
+                                        ...formData,
+                                        personalization_data: { ...formData.personalization_data, ai_dynamic: d }
+                                    })}
+                                >
+                                    {d}
+                                </Button>
+                            ))}
+                        </div>
                     </div>
+
+                    <div className="space-y-4">
+                        <label className="text-sm font-medium text-theme-label ml-1">Spicy Level? 🔥</label>
+                        <div className="grid grid-cols-3 gap-2">
+                            {[
+                                { label: 'Mild', val: 'Mild' },
+                                { label: 'Spicy', val: 'Spicy' },
+                                { label: 'Wild', val: 'Wild' }
+                            ].map((s) => (
+                                <Button
+                                    key={s.val}
+                                    variant={formData.personalization_data.spicy_level === s.val ? 'primary' : 'outline'}
+                                    size="sm"
+                                    onClick={() => setFormData({
+                                        ...formData,
+                                        personalization_data: { ...formData.personalization_data, spicy_level: s.val }
+                                    })}
+                                >
+                                    {s.label}
+                                </Button>
+                            ))}
+                        </div>
+                    </div>
+
                     <div className="flex gap-4 pt-4">
                         <Button variant="ghost" className="flex-1" onClick={handleBack}>Back</Button>
-                        <Button className="flex-[2]" size="lg" onClick={handleSubmit} disabled={loading}>
-                            {loading ? "Saving..." : "Complete Profile"}
+                        <Button
+                            className="flex-[2]"
+                            size="lg"
+                            onClick={handleSubmit}
+                            disabled={loading || !formData.personalization_data.dating_personality || !formData.personalization_data.ai_dynamic || !formData.personalization_data.spicy_level}
+                        >
+                            {loading ? "Saving..." : "Complete & Start Chatting"}
                         </Button>
                     </div>
                 </div>

@@ -57,7 +57,7 @@ export const profileService = {
         const supabase = getSupabase();
         const { data, error } = await supabase
             .from('profiles')
-            .select('user_id, first_name, birth_date, bio, gender, location, created_at, interested_in, min_age, max_age, max_distance_km, profile_media(is_primary, display_order, media(url))')
+            .select('user_id, first_name, birth_date, bio, gender, location, created_at, interested_in, min_age, max_age, max_distance_km, personalization_data, profile_media(is_primary, display_order, media(url))')
             .eq('user_id', userId)
             .single();
 

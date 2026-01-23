@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useState, useRef, useCallback } from "react";
-import { Message, ChatParticipant } from "../types";
+import { Message as ChatMessage, ChatParticipant } from "../types";
+import { type UIMessage } from "@ai-sdk/react";
 import { chatService } from "../service";
 import { VideoCallModal, IncomingCallOverlay, videoService, VideoCall, CallParticipant } from "@/features/video";
 import { Button } from "@/components/ui/Button";
+import { Flame } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface ChatRoomProps {
@@ -14,7 +16,7 @@ interface ChatRoomProps {
 }
 
 export function ChatRoom({ matchId, userId, recipient }: ChatRoomProps) {
-    const [messages, setMessages] = useState<Message[]>([]);
+    const [messages, setMessages] = useState<ChatMessage[]>([]);
     const [newMessage, setNewMessage] = useState("");
     const [loading, setLoading] = useState(true);
     const [isRecipientTyping, setIsRecipientTyping] = useState(false);
@@ -123,7 +125,7 @@ export function ChatRoom({ matchId, userId, recipient }: ChatRoomProps) {
 
         // Optimistic Update
         const tempId = `temp-${Date.now()}`;
-        const optimisticMsg: Message = {
+        const optimisticMsg: ChatMessage = {
             id: tempId,
             match_id: matchId,
             sender_id: userId,
@@ -258,6 +260,17 @@ export function ChatRoom({ matchId, userId, recipient }: ChatRoomProps) {
                             <path d="M4.5 4.5a3 3 0 00-3 3v9a3 3 0 003 3h8.25a3 3 0 003-3v-9a3 3 0 00-3-3H4.5zM19.94 18.75l-2.69-2.69V7.94l2.69-2.69c.944-.945 2.56-.276 2.56 1.06v11.38c0 1.336-1.616 2.005-2.56 1.06z" />
                         </svg>
                     </button>
+                    {/* Conversation Starters Button */}
+                    <button
+                        onClick={() => {
+                            const prompt = `Give me a spicy conversation starter for my match ${recipient.first_name}. 😈`;
+                            window.dispatchEvent(new CustomEvent('open-advisor', { detail: { prompt } }));
+                        }}
+                        className="p-2 text-rose-500 hover:text-rose-600 transition-colors animate-pulse"
+                        title="Get Conversation Starters"
+                    >
+                        <Flame className="w-5 h-5" />
+                    </button>
                     <button
                         onClick={handleReport}
                         className="p-2 text-theme-muted hover:text-accent transition-colors"
@@ -273,37 +286,57 @@ export function ChatRoom({ matchId, userId, recipient }: ChatRoomProps) {
             {/* Messages */}
             <div
                 ref={scrollRef}
-                className="flex-1 overflow-y-auto p-4 space-y-4 bg-black/5"
+                className="flex-1 overflow-y-auto p-4 space-y-4 relative"
             >
-                {messages.map((msg) => (
-                    <div
-                        key={msg.id}
-                        className={cn(
-                            "max-w-[80%] p-4 rounded-3xl text-sm transition-all animate-in fade-in slide-in-from-bottom-2",
-                            msg.sender_id === userId
-                                ? "bg-accent text-white ml-auto rounded-tr-none shadow-lg shadow-accent/20"
-                                : "bg-theme-secondary text-theme mr-auto rounded-tl-none border border-theme-subtle shadow-md"
-                        )}
-                    >
-                        {msg.media_url && msg.media_type === 'image' && (
-                            <img src={msg.media_url} alt="Shared image" className="max-w-full rounded-xl mb-2" />
-                        )}
-                        {msg.media_url && msg.media_type === 'video' && (
-                            <video src={msg.media_url} controls className="max-w-full rounded-xl mb-2" />
-                        )}
-                        {msg.media_url && msg.media_type === 'audio' && (
-                            <audio src={msg.media_url} controls className="w-full mb-2" />
-                        )}
-                        {msg.content && <span>{msg.content}</span>}
+                {/* Hero Composition Background - Like Landing Page */}
+                <div className="absolute inset-0 grid grid-cols-3 gap-0.5 opacity-25 pointer-events-none">
+                    <div className="relative h-full w-full overflow-hidden">
+                        <img src="/images/hero_1.jpg" alt="" className="h-full w-full object-cover" />
+                        <div className="absolute inset-0 bg-gradient-to-r from-[#2a0000] to-transparent/20" />
                     </div>
-                ))}
-                {isRecipientTyping && (
-                    <div className="bg-theme-secondary border border-theme-subtle shadow-md p-3 rounded-2xl rounded-tl-none mr-auto w-16 flex justify-center gap-1">
-                        <div className="h-1.5 w-1.5 bg-accent rounded-full animate-bounce" />
-                        <div className="h-1.5 w-1.5 bg-accent rounded-full animate-bounce [animation-delay:0.2s]" />
-                        <div className="h-1.5 w-1.5 bg-accent rounded-full animate-bounce [animation-delay:0.4s]" />
+                    <div className="relative h-full w-full overflow-hidden">
+                        <img src="/images/hero_2.jpg" alt="" className="h-full w-full object-cover" />
+                        <div className="absolute inset-0 bg-black/30" />
                     </div>
-                )}
+                    <div className="relative h-full w-full overflow-hidden">
+                        <img src="/images/hero_3.jpg" alt="" className="h-full w-full object-cover" />
+                        <div className="absolute inset-0 bg-gradient-to-l from-[#2a0000] to-transparent/20" />
+                    </div>
+                </div>
+                <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-[#2a0000]/80 pointer-events-none" />
+
+                {/* Content */}
+                <div className="relative z-10 space-y-4">
+                    {messages.map((msg) => (
+                        <div
+                            key={msg.id}
+                            className={cn(
+                                "max-w-[80%] p-4 rounded-3xl text-sm transition-all animate-in fade-in slide-in-from-bottom-2",
+                                msg.sender_id === userId
+                                    ? "bg-accent text-white ml-auto rounded-tr-none shadow-lg shadow-accent/20"
+                                    : "bg-theme-secondary text-theme mr-auto rounded-tl-none border border-theme-subtle shadow-md"
+                            )}
+                        >
+                            {msg.media_url && msg.media_type === 'image' && (
+                                <img src={msg.media_url} alt="Shared image" className="max-w-full rounded-xl mb-2" />
+                            )}
+                            {msg.media_url && msg.media_type === 'video' && (
+                                <video src={msg.media_url} controls className="max-w-full rounded-xl mb-2" />
+                            )}
+                            {msg.media_url && msg.media_type === 'audio' && (
+                                <audio src={msg.media_url} controls className="w-full mb-2" />
+                            )}
+                            {msg.content && <span>{msg.content}</span>}
+                        </div>
+                    ))}
+                    {isRecipientTyping && (
+                        <div className="bg-theme-secondary border border-theme-subtle shadow-md p-3 rounded-2xl rounded-tl-none mr-auto w-16 flex justify-center gap-1">
+                            <div className="h-1.5 w-1.5 bg-accent rounded-full animate-bounce" />
+                            <div className="h-1.5 w-1.5 bg-accent rounded-full animate-bounce [animation-delay:0.2s]" />
+                            <div className="h-1.5 w-1.5 bg-accent rounded-full animate-bounce [animation-delay:0.4s]" />
+                        </div>
+                    )}
+                </div>
             </div>
 
             {/* Input */}
@@ -332,10 +365,12 @@ export function ChatRoom({ matchId, userId, recipient }: ChatRoomProps) {
                     )}
                 </button>
                 <input
+                    type="text"
                     value={newMessage}
                     onChange={(e) => handleInputChange(e.target.value)}
                     placeholder="Type a message..."
-                    className="flex-1 h-12 px-6 rounded-full bg-theme-secondary border border-theme-subtle focus:ring-2 focus:ring-accent outline-none text-theme placeholder:text-theme-muted/50"
+                    className="flex-1 h-12 px-6 rounded-full bg-theme-secondary border border-theme-subtle focus:ring-2 focus:ring-accent outline-none placeholder:text-theme-muted/50"
+                    style={{ color: 'var(--foreground)' }}
                 />
                 <Button size="icon" type="submit" className="rounded-full h-12 w-12 shadow-lg shadow-accent/20">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5">

@@ -50,36 +50,19 @@ export function DatingHeader() {
 
                 {/* Nav */}
                 <nav className="hidden md:flex items-center gap-2 h-full">
-                    <button
-                        onClick={() => setActiveModal("flirty")}
-                        className={`px-4 h-full text-sm font-semibold flex items-center gap-2 hover:bg-[var(--background-hover)] transition-colors text-theme ${activeModal === 'flirty' ? 'bg-[var(--background-hover)]' : ''}`}
-                    >
-                        FLIRTY
-                        <span className="text-rose-500 text-lg">💋</span>
-                    </button>
-                    <button
-                        onClick={() => setActiveModal("search")}
-                        className={`px-4 h-full text-sm font-semibold flex items-center gap-2 hover:bg-[var(--background-hover)] transition-colors text-theme ${activeModal === 'search' ? 'bg-[var(--background-hover)]' : ''}`}
-                    >
-                        SEARCH
-                    </button>
-                    <Link href="/messages" className="px-4 h-full text-sm font-semibold text-theme flex items-center gap-1.5 hover:bg-[var(--background-hover)] transition-colors">
-                        INBOX
-                        <div className="w-1.5 h-1.5 bg-rose-500 rounded-full animate-pulse" />
-                    </Link>
-
-                    {/* Juicy SPIN Button */}
                     <Link
-                        href="/spin-match"
-                        className="group relative px-5 py-2 mx-2 rounded-full bg-gradient-to-r from-rose-500 via-pink-500 to-rose-600 text-white text-sm font-bold flex items-center gap-2 shadow-lg shadow-rose-500/40 hover:shadow-rose-500/60 hover:scale-105 transition-all duration-300 overflow-hidden"
+                        href="/"
+                        className="px-4 h-full text-sm font-semibold text-theme flex items-center gap-1.5 hover:bg-[var(--background-hover)] transition-colors"
                     >
-                        {/* Shimmer effect */}
-                        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700" />
-                        <span className="relative z-10 flex items-center gap-2">
-                            SPIN
-                            <span className="text-lg animate-bounce">🎰</span>
-                        </span>
+                        HOME
                     </Link>
+                    <button
+                        onClick={() => window.dispatchEvent(new CustomEvent('open-advisor'))}
+                        className="px-4 h-full text-sm font-semibold text-theme flex items-center gap-1.5 hover:bg-[var(--background-hover)] transition-colors"
+                    >
+                        AI CHAT
+                        <div className="w-1.5 h-1.5 bg-rose-500 rounded-full animate-pulse" />
+                    </button>
                 </nav>
             </div>
 
@@ -101,16 +84,50 @@ export function DatingHeader() {
                     )}
                 </button>
 
-                <button className="bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white text-xs font-bold px-4 py-2 rounded-lg transition-all shadow-lg shadow-rose-500/30 hover:shadow-rose-500/50 flex flex-col items-center">
-                    <span className="text-[8px] opacity-70 border-b border-white/20 w-full text-center mb-0.5">SAVE 66%</span>
-                    UPGRADE ACCOUNT
-                </button>
-                <div
-                    onClick={() => setActiveModal(activeModal === "profile" ? null : "profile")}
-                    className="w-10 h-10 rounded-full overflow-hidden border-2 border-rose-500/50 cursor-pointer hover:border-rose-500 transition-all hover:scale-105 shadow-lg shadow-rose-500/20"
-                >
-                    <img src={avatarUrl} alt={displayName} className="w-full h-full object-cover" />
-                </div>
+                {profile ? (
+                    <div className="flex items-center gap-4">
+                        <button
+                            onClick={async () => {
+                                await supabase.auth.signOut();
+                                window.location.reload();
+                            }}
+                            className="text-sm font-bold text-theme hover:text-rose-500 transition-colors uppercase"
+                        >
+                            LOG OUT
+                        </button>
+                        <div
+                            onClick={() => setActiveModal(activeModal === "profile" ? null : "profile")}
+                            className="w-10 h-10 rounded-full overflow-hidden border-2 border-rose-500/50 cursor-pointer hover:border-rose-500 transition-all hover:scale-105 shadow-lg shadow-rose-500/20"
+                        >
+                            <img src={avatarUrl} alt={displayName} className="w-full h-full object-cover" />
+                        </div>
+                    </div>
+                ) : (
+                    <div className="flex items-center gap-3">
+                        <button
+                            onClick={async () => {
+                                await supabase.auth.signInWithOAuth({
+                                    provider: 'google',
+                                    options: { redirectTo: `${window.location.origin}/auth/callback` },
+                                });
+                            }}
+                            className="text-sm font-bold text-theme hover:text-rose-500 transition-colors"
+                        >
+                            LOG IN
+                        </button>
+                        <button
+                            onClick={async () => {
+                                await supabase.auth.signInWithOAuth({
+                                    provider: 'google',
+                                    options: { redirectTo: `${window.location.origin}/auth/callback` },
+                                });
+                            }}
+                            className="bg-gradient-to-r from-rose-500 to-pink-600 text-white text-xs font-black px-5 py-2.5 rounded-full shadow-lg shadow-rose-500/20 hover:scale-105 transition-transform uppercase tracking-wider"
+                        >
+                            Join Now
+                        </button>
+                    </div>
+                )}
 
                 <ProfileOverlay
                     isOpen={activeModal === "profile"}

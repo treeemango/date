@@ -158,12 +158,14 @@ export default function Home() {
 
       {/* Video Overlay Section (Layer 2) */}
       <section className="relative min-h-screen flex items-center justify-center overflow-hidden z-10 bg-black/90 shadow-[0_-50px_100px_rgba(0,0,0,1)]">
-        {/* Background Video */}
+        {/* Background Video - Lazy loaded for performance */}
         <video
           autoPlay
           muted
           loop
           playsInline
+          preload="none"
+          poster="/images/hero_1.jpg"
           className="absolute inset-0 w-full h-full object-cover opacity-60"
         >
           <source src="/hero-bg.mp4" type="video/mp4" />

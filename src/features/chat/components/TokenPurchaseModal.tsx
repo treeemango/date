@@ -160,7 +160,7 @@ export function TokenPurchaseModal({ isOpen, onClose }: TokenPurchaseModalProps)
                             </div>
 
                             <p className="text-[9px] font-medium text-white/20 uppercase tracking-widest">
-                                Secure Payment via Stripe / M-Pesa
+                                Secure Payment via M-Pesa
                             </p>
                         </div>
                     </div>

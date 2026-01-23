@@ -9,19 +9,10 @@ export default function UpgradePage() {
   const handleUpgrade = async (priceId: string) => {
     setLoading(true);
     try {
-      const response = await fetch("/api/stripe/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ priceId }),
-      });
-
-      const { url, error } = await response.json();
-      if (error) throw new Error(error);
-
-      window.location.href = url;
+      // payment system removed per user request
+      alert("Payment system is being updated. M-Pesa coming soon!");
     } catch (error) {
       console.error("Upgrade failed:", error);
-      alert("Something went wrong with the checkout process.");
     } finally {
       setLoading(false);
     }

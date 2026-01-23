@@ -62,7 +62,13 @@ export function MobileChatInput({ matchId, userId, onSendMessage }: MobileChatIn
                         onChange={(e) => setMessage(e.target.value)}
                         onKeyDown={handleKeyDown}
                         placeholder="Type your message..."
-                        className="bg-transparent border-none outline-none w-full text-sm text-theme placeholder:text-theme-muted font-medium"
+                        autoComplete="off"
+                        autoCorrect="off"
+                        autoCapitalize="off"
+                        spellCheck="false"
+                        data-form-type="other"
+                        className="bg-transparent border-none outline-none w-full text-sm text-white placeholder:text-theme-muted font-medium"
+                        style={{ color: 'white' }}
                     />
                 </div>
                 <button className="text-theme-muted hover:text-theme">

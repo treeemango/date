@@ -369,8 +369,13 @@ export function ChatRoom({ matchId, userId, recipient }: ChatRoomProps) {
                     value={newMessage}
                     onChange={(e) => handleInputChange(e.target.value)}
                     placeholder="Type a message..."
-                    className="flex-1 h-12 px-6 rounded-full bg-theme-secondary border border-theme-subtle focus:ring-2 focus:ring-accent outline-none placeholder:text-theme-muted/50"
-                    style={{ color: 'var(--foreground)' }}
+                    autoComplete="off"
+                    autoCorrect="off"
+                    autoCapitalize="off"
+                    spellCheck="false"
+                    data-form-type="other"
+                    className="flex-1 h-12 px-6 rounded-full bg-theme-secondary border border-theme-subtle focus:ring-2 focus:ring-accent outline-none placeholder:text-theme-muted/50 text-white"
+                    style={{ color: 'white' }}
                 />
                 <Button size="icon" type="submit" className="rounded-full h-12 w-12 shadow-lg shadow-accent/20">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5">

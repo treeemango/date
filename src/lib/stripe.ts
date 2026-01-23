@@ -1,10 +1,12 @@
 import Stripe from 'stripe';
 
-if (!process.env.STRIPE_SECRET_KEY) {
-  throw new Error('STRIPE_SECRET_KEY is missing');
+const secretKey = process.env.STRIPE_SECRET_KEY || '';
+
+if (!secretKey && process.env.NODE_ENV === 'production' && typeof window === 'undefined') {
+  console.warn('STRIPE_SECRET_KEY is missing');
 }
 
-export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
-  apiVersion: '2025-12-15.clover',
+export const stripe = new Stripe(secretKey, {
+  apiVersion: '2025-12-15.clover' as any,
   typescript: true,
 });

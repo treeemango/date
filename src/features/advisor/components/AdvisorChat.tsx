@@ -199,6 +199,22 @@ export const AdvisorChat = React.memo(function AdvisorChat({ isOpen, onClose, in
     const isMaleUser = userProfile?.gender?.toLowerCase() === 'male';
     const [isClimax, setIsClimax] = useState(false);
     const [isAutoRead, setIsAutoRead] = useState(false);
+    const [viewportHeight, setViewportHeight] = useState('100dvh');
+
+    // Dynamic viewport handling for keyboard
+    useEffect(() => {
+        if (typeof window === 'undefined' || !window.visualViewport) return;
+
+        const handleResize = () => {
+            if (window.visualViewport) {
+                setViewportHeight(`${window.visualViewport.height}px`);
+            }
+        };
+
+        window.visualViewport.addEventListener('resize', handleResize);
+        handleResize();
+        return () => window.visualViewport?.removeEventListener('resize', handleResize);
+    }, []);
 
     // Auto-Read Effect
     useEffect(() => {
@@ -695,7 +711,10 @@ export const AdvisorChat = React.memo(function AdvisorChat({ isOpen, onClose, in
                 exit={{ opacity: 0, y: 100 }}
                 className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm"
             >
-                <div className="bg-theme-card w-screen h-screen max-w-none rounded-none border-0 shadow-2xl overflow-hidden flex flex-col relative">
+                <div
+                    className="bg-theme-card w-screen max-w-none rounded-none border-0 shadow-2xl overflow-hidden flex flex-col relative"
+                    style={{ height: viewportHeight }}
+                >
                     {/* Background Showcase as the bottom layer */}
                     <BackgroundShowcase gender={userProfile?.gender} isClimax={isClimax} />
                     <VoiceVisualizer isActive={isVoiceMode} />
@@ -1011,47 +1030,49 @@ export const AdvisorChat = React.memo(function AdvisorChat({ isOpen, onClose, in
                     </AnimatePresence>
 
                     {/* Input Area */}
-                    <div className="relative z-30 p-4 sm:p-6 bg-theme-header border-t border-theme-subtle pb-[calc(env(safe-area-inset-bottom)+1rem)]">
-                        <form
-                            ref={formRef}
-                            onSubmit={handleSubmit}
-                            className="flex items-center gap-3 relative"
-                        >
-                            <button
-                                type="button"
-                                onClick={startVoiceMode}
-                                className="p-3 rounded-2xl bg-theme-secondary border border-theme-subtle text-rose-500 hover:bg-rose-500 hover:text-white transition-all shadow-sm active:scale-90"
-                                title="Enter Voice Mode"
+                    <div className="relative z-30 px-4 pb-safe pt-2 bg-transparent">
+                        <div className="bg-theme-card/80 backdrop-blur-xl border border-white/10 rounded-[2rem] shadow-2xl overflow-hidden p-2">
+                            <form
+                                ref={formRef}
+                                onSubmit={handleSubmit}
+                                className="flex items-center gap-2 relative"
                             >
-                                <Mic className="w-6 h-6" />
-                            </button>
+                                <button
+                                    type="button"
+                                    onClick={startVoiceMode}
+                                    className="w-14 h-14 rounded-full bg-white/5 border border-white/5 text-rose-500 hover:bg-rose-500 hover:text-white transition-all flex items-center justify-center active:scale-90"
+                                    title="Voice mode"
+                                >
+                                    <Mic className="w-6 h-6" />
+                                </button>
 
-                            <div className="flex-1 relative group">
-                                <input
-                                    id="advisor-input"
-                                    name="advisor-query"
-                                    type="search"
-                                    value={input ?? ""}
-                                    onChange={(e) => setInput(e.target.value)}
-                                    placeholder="Ask me anything adult... 😈"
-                                    autoComplete="one-time-code"
-                                    autoCorrect="off"
-                                    autoCapitalize="none"
-                                    spellCheck="false"
-                                    data-form-type="other"
-                                    className="w-full bg-theme-secondary border border-theme-subtle rounded-3xl py-4 pl-6 pr-14 text-sm text-white placeholder:text-white/50 caret-rose-400 focus:outline-none focus:ring-2 focus:ring-rose-500/50 transition-all shadow-inner"
-                                    style={{ color: 'white' }}
-                                />
+                                <div className="flex-1 relative">
+                                    <input
+                                        id="advisor-input"
+                                        name="advisor-query"
+                                        type="search"
+                                        value={input ?? ""}
+                                        onChange={(e) => setInput(e.target.value)}
+                                        placeholder="Ask me anything... 😈"
+                                        autoComplete="one-time-code"
+                                        autoCorrect="off"
+                                        autoCapitalize="none"
+                                        spellCheck="false"
+                                        className="w-full bg-white/5 border border-white/5 rounded-full py-4 px-6 text-base text-white placeholder:text-white/40 focus:outline-none focus:border-rose-500/50 transition-all shadow-inner"
+                                        style={{ color: 'white' }}
+                                    />
+                                </div>
+
                                 <button
                                     type="button"
                                     disabled={!String(input ?? "").trim() || isLoading}
                                     onClick={() => handleSubmit({ preventDefault: () => { } } as React.FormEvent<HTMLFormElement>)}
-                                    className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-2xl bg-rose-500 text-white disabled:opacity-30 disabled:grayscale transition-all hover:bg-rose-600 shadow-md active:scale-95"
+                                    className="w-14 h-14 rounded-full bg-rose-500 text-white disabled:opacity-30 disabled:grayscale transition-all hover:bg-rose-600 shadow-lg flex items-center justify-center active:scale-90"
                                 >
-                                    <Send className="w-5 h-5" />
+                                    <Send className="w-6 h-6" />
                                 </button>
-                            </div>
-                        </form>
+                            </form>
+                        </div>
                     </div>
                 </div>
             </motion.div>

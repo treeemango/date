@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef } from "react";
+import { cn } from "@/lib/utils";
 
 interface MobileChatInputProps {
     matchId?: string;
@@ -52,72 +53,69 @@ export function MobileChatInput({ matchId, userId, onSendMessage }: MobileChatIn
     };
 
     return (
-        <div className="bg-theme-card border-t border-theme pb-safe">
-            {/* Main Input Row */}
-            <div className="px-4 py-3 flex items-center gap-3">
-                <div className="flex-1 bg-theme-input rounded-full h-11 px-6 flex items-center border border-theme">
-                    <input
-                        id="chat-message-input"
-                        name="chat-message-plain"
-                        type="search"
-                        value={message}
-                        onChange={(e) => setMessage(e.target.value)}
-                        onKeyDown={handleKeyDown}
-                        placeholder="Type your message..."
-                        autoComplete="one-time-code"
-                        autoCorrect="off"
-                        autoCapitalize="none"
-                        spellCheck="false"
-                        data-form-type="other"
-                        className="bg-transparent border-none outline-none w-full text-sm text-white placeholder:text-theme-muted font-medium"
-                        style={{ color: 'white' }}
-                    />
-                </div>
-                <button className="text-theme-muted hover:text-theme">
-                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" /></svg>
-                </button>
-            </div>
+        <div className="relative z-20 px-4 pb-safe pt-2">
+            <div className="bg-theme-card/80 backdrop-blur-xl border border-white/10 rounded-[2rem] shadow-2xl overflow-hidden">
+                {/* Main Input Row */}
+                <div className="p-2 flex items-center gap-2">
+                    <div className="flex-1 bg-white/5 rounded-full h-14 px-5 flex items-center border border-white/5 focus-within:border-accent/50 transition-all duration-300">
+                        <input
+                            id="chat-message-input"
+                            name="chat-message-plain"
+                            type="search"
+                            value={message}
+                            onChange={(e) => setMessage(e.target.value)}
+                            onKeyDown={handleKeyDown}
+                            placeholder="Message..."
+                            autoComplete="one-time-code"
+                            autoCorrect="off"
+                            autoCapitalize="none"
+                            spellCheck="false"
+                            className="bg-transparent border-none outline-none w-full text-base text-white placeholder:text-theme-muted font-medium"
+                            style={{ color: 'white' }}
+                        />
+                    </div>
 
-            {/* Bottom Utility Bar */}
-            <div className="flex items-center justify-between px-2 bg-theme-secondary h-12">
-                <div className="flex items-center">
-                    <button className="p-3 text-[#00b59b]">
-                        <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path d="M2 5a2 2 0 012-2h7a2 2 0 012 2v4a2 2 0 01-2 2H9l-3 3v-3H4a2 2 0 01-2-2V5z" /></svg>
-                    </button>
-                    <button className="p-3 text-theme-muted">
-                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
-                    </button>
-                    {/* Camera/Media Button */}
-                    <input
-                        type="file"
-                        ref={fileInputRef}
-                        accept="image/*,video/*,audio/*"
-                        className="hidden"
-                        onChange={handleMediaUpload}
-                        disabled={isUploadingMedia || !matchId || !userId}
-                    />
                     <button
-                        className="p-3 text-theme-muted disabled:opacity-50"
-                        onClick={() => fileInputRef.current?.click()}
-                        disabled={isUploadingMedia || !matchId || !userId}
-                    >
-                        {isUploadingMedia ? (
-                            <div className="w-6 h-6 border-2 border-theme-muted border-t-transparent rounded-full animate-spin" />
-                        ) : (
-                            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" /></svg>
+                        onClick={handleSend}
+                        disabled={!message.trim()}
+                        className={cn(
+                            "w-14 h-14 rounded-full flex items-center justify-center transition-all duration-300 active:scale-90",
+                            message.trim() ? "bg-accent text-white shadow-lg shadow-accent/20" : "bg-white/5 text-theme-muted opacity-50"
                         )}
+                    >
+                        <svg className="w-6 h-6 transform rotate-90" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" />
+                        </svg>
                     </button>
-                    <button className="p-3 text-theme-muted">
+                </div>
+
+                {/* Utility Bar */}
+                <div className="flex items-center gap-1 px-4 pb-2">
+                    <button
+                        className="p-3 text-theme hover:text-accent transition-colors active:scale-95"
+                        onClick={() => fileInputRef.current?.click()}
+                    >
+                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" /></svg>
+                    </button>
+                    <button className="p-3 text-theme-muted hover:text-accent transition-colors active:scale-95">
                         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                     </button>
+                    <div className="flex-1" />
+                    <button className="p-3 text-emerald-500 hover:text-emerald-400 transition-colors active:scale-95">
+                        <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path d="M2 5a2 2 0 012-2h7a2 2 0 012 2v4a2 2 0 01-2 2H9l-3 3v-3H4a2 2 0 01-2-2V5z" /></svg>
+                    </button>
                 </div>
-                <button
-                    onClick={handleSend}
-                    className="h-full px-8 bg-[#00b59b] text-white font-bold text-xs tracking-widest uppercase"
-                >
-                    SEND
-                </button>
             </div>
+
+            {/* Hidden media input */}
+            <input
+                type="file"
+                ref={fileInputRef}
+                accept="image/*,video/*,audio/*"
+                className="hidden"
+                onChange={handleMediaUpload}
+                disabled={isUploadingMedia || !matchId || !userId}
+            />
         </div>
     );
 }

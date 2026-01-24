@@ -28,7 +28,23 @@ export function MobileChat({ profile, matchId, userId }: MobileChatProps) {
     const [isCallInitiator, setIsCallInitiator] = useState(false);
     const [messages, setMessages] = useState<Message[]>([]);
     const [loading, setLoading] = useState(true);
+    const [viewportHeight, setViewportHeight] = useState('100dvh');
     const scrollRef = useRef<HTMLDivElement>(null);
+
+    // Dynamic viewport handling for keyboard
+    useEffect(() => {
+        if (typeof window === 'undefined' || !window.visualViewport) return;
+
+        const handleResize = () => {
+            if (window.visualViewport) {
+                setViewportHeight(`${window.visualViewport.height}px`);
+            }
+        };
+
+        window.visualViewport.addEventListener('resize', handleResize);
+        handleResize();
+        return () => window.visualViewport?.removeEventListener('resize', handleResize);
+    }, []);
 
     // Load messages and subscribe to updates
     useEffect(() => {
@@ -178,7 +194,10 @@ export function MobileChat({ profile, matchId, userId }: MobileChatProps) {
     const profileId = (profile as Profile).user_id || (profile as any).id;
 
     return (
-        <div className="fixed inset-0 z-50 bg-theme flex flex-col">
+        <div
+            className="fixed inset-0 z-50 bg-theme flex flex-col overflow-hidden"
+            style={{ height: viewportHeight }}
+        >
             {/* Header Overlay */}
             <div className="px-4 h-16 bg-theme-header/80 backdrop-blur-md flex items-center justify-between absolute top-0 inset-x-0 z-10 border-b border-theme">
                 <div className="flex items-center gap-3">

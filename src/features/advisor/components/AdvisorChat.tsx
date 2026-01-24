@@ -1028,14 +1028,15 @@ export const AdvisorChat = React.memo(function AdvisorChat({ isOpen, onClose, in
 
                             <div className="flex-1 relative group">
                                 <input
-                                    name="advisor-message"
-                                    type="text"
+                                    id="advisor-input"
+                                    name="advisor-query"
+                                    type="search"
                                     value={input ?? ""}
                                     onChange={(e) => setInput(e.target.value)}
                                     placeholder="Ask me anything adult... 😈"
-                                    autoComplete="off"
+                                    autoComplete="one-time-code"
                                     autoCorrect="off"
-                                    autoCapitalize="off"
+                                    autoCapitalize="none"
                                     spellCheck="false"
                                     data-form-type="other"
                                     className="w-full bg-theme-secondary border border-theme-subtle rounded-3xl py-4 pl-6 pr-14 text-sm text-white placeholder:text-white/50 caret-rose-400 focus:outline-none focus:ring-2 focus:ring-rose-500/50 transition-all shadow-inner"

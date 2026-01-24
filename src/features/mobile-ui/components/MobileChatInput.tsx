@@ -57,14 +57,16 @@ export function MobileChatInput({ matchId, userId, onSendMessage }: MobileChatIn
             <div className="px-4 py-3 flex items-center gap-3">
                 <div className="flex-1 bg-theme-input rounded-full h-11 px-6 flex items-center border border-theme">
                     <input
-                        type="text"
+                        id="chat-message-input"
+                        name="chat-message-plain"
+                        type="search"
                         value={message}
                         onChange={(e) => setMessage(e.target.value)}
                         onKeyDown={handleKeyDown}
                         placeholder="Type your message..."
-                        autoComplete="off"
+                        autoComplete="one-time-code"
                         autoCorrect="off"
-                        autoCapitalize="off"
+                        autoCapitalize="none"
                         spellCheck="false"
                         data-form-type="other"
                         className="bg-transparent border-none outline-none w-full text-sm text-white placeholder:text-theme-muted font-medium"

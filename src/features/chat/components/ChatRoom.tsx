@@ -365,13 +365,15 @@ export function ChatRoom({ matchId, userId, recipient }: ChatRoomProps) {
                     )}
                 </button>
                 <input
-                    type="text"
+                    id="chatroom-input"
+                    name="message-content"
+                    type="search"
                     value={newMessage}
                     onChange={(e) => handleInputChange(e.target.value)}
                     placeholder="Type a message..."
-                    autoComplete="off"
+                    autoComplete="one-time-code"
                     autoCorrect="off"
-                    autoCapitalize="off"
+                    autoCapitalize="none"
                     spellCheck="false"
                     data-form-type="other"
                     className="flex-1 h-12 px-6 rounded-full bg-theme-secondary border border-theme-subtle focus:ring-2 focus:ring-accent outline-none placeholder:text-theme-muted/50 text-white"
